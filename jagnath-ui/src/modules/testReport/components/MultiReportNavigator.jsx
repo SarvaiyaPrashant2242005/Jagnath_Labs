@@ -64,18 +64,20 @@ export const MultiReportNavigator = ({
     <div
       style={{
         background: '#ffffff',
-        borderRadius: '14px',
+        borderRadius: '12px',
         border: '1px solid #e2e8f0',
-        padding: '1rem',
+        padding: '0.6rem 0.9rem',
         boxShadow: '0 2px 10px -2px rgba(15, 23, 42, 0.05)',
         display: 'flex',
         flexDirection: 'column',
-        gap: '0.85rem',
+        gap: '0.5rem',
         position: 'relative'
       }}
     >
+      {/* Top Row: Header + Direct Action Buttons */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
       {/* 1. Header with report count and pagination */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
           <div
             style={{
@@ -147,194 +149,85 @@ export const MultiReportNavigator = ({
         )}
       </div>
 
-      {/* 2. Add New Report Button & Smart Popover */}
-      <div style={{ position: 'relative' }} ref={popoverRef}>
+      {/* 2. Direct Add New Report Buttons (Horizontal Bar) */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
         <button
           type="button"
-          onClick={() => setShowAddMenu(!showAddMenu)}
+          onClick={() => onAddNewReport('blank')}
+          title="Fresh report with empty location & sample info"
           style={{
-            width: '100%',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
             gap: '0.4rem',
-            backgroundColor: '#047857',
-            color: '#ffffff',
-            border: 'none',
+            backgroundColor: '#eff6ff',
+            color: '#1d4ed8',
+            border: '1px solid #bfdbfe',
             borderRadius: '8px',
-            padding: '0.55rem 0.85rem',
-            fontSize: '0.825rem',
-            fontWeight: 700,
-            cursor: 'pointer',
-            transition: 'background-color 0.15s ease'
+            padding: '0.45rem 0.85rem',
+            fontSize: '0.8rem',
+            fontWeight: 600,
+            cursor: 'pointer'
           }}
-          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#065f46'}
-          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#047857'}
         >
-          <FaPlus size={11} />
-          <span>+ Add New Report</span>
+          <FaFileAlt size={12} />
+          <span>Start Blank</span>
         </button>
 
-        {showAddMenu && (
-          <div
-            style={{
-              position: 'absolute',
-              top: 'calc(100% + 6px)',
-              left: 0,
-              right: 0,
-              backgroundColor: '#ffffff',
-              borderRadius: '10px',
-              border: '1px solid #cbd5e1',
-              boxShadow: '0 12px 28px -4px rgba(15, 23, 42, 0.18)',
-              zIndex: 9999,
-              padding: '0.4rem',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '3px',
-              animation: 'fadeIn 0.15s ease-out'
-            }}
-          >
-            {/* Option A: Start Blank */}
-            <button
-              type="button"
-              onClick={() => {
-                setShowAddMenu(false);
-                onAddNewReport('blank');
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '0.6rem',
-                padding: '0.5rem 0.65rem',
-                borderRadius: '6px',
-                border: 'none',
-                background: 'transparent',
-                textAlign: 'left',
-                cursor: 'pointer',
-                fontSize: '0.8rem',
-                color: '#0f172a'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-              <div style={{
-                width: '24px',
-                height: '24px',
-                borderRadius: '6px',
-                background: '#eff6ff',
-                color: '#2563eb',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                marginTop: '1px'
-              }}>
-                <FaFileAlt size={12} />
-              </div>
-              <div>
-                <strong style={{ display: 'block', fontSize: '0.8rem', color: '#0f172a' }}>Start Blank</strong>
-                <span style={{ fontSize: '0.7rem', color: '#64748b' }}>Fresh report with empty location & sample info</span>
-              </div>
-            </button>
+        <button
+          type="button"
+          onClick={() => onAddNewReport('reuse')}
+          title="Retain customer, work & parameters for new location"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.4rem',
+            backgroundColor: '#ecfdf5',
+            color: '#047857',
+            border: '1px solid #a7f3d0',
+            borderRadius: '8px',
+            padding: '0.45rem 0.85rem',
+            fontSize: '0.8rem',
+            fontWeight: 600,
+            cursor: 'pointer'
+          }}
+        >
+          <FaCopy size={12} />
+          <span>Reuse Existing Info</span>
+        </button>
 
-            {/* Option B: Reuse Active Report */}
-            <button
-              type="button"
-              onClick={() => {
-                setShowAddMenu(false);
-                onAddNewReport('reuse');
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '0.6rem',
-                padding: '0.5rem 0.65rem',
-                borderRadius: '6px',
-                border: 'none',
-                background: 'transparent',
-                textAlign: 'left',
-                cursor: 'pointer',
-                fontSize: '0.8rem',
-                color: '#0f172a'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-              <div style={{
-                width: '24px',
-                height: '24px',
-                borderRadius: '6px',
-                background: '#ecfdf5',
-                color: '#047857',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                marginTop: '1px'
-              }}>
-                <FaCopy size={12} />
-              </div>
-              <div>
-                <strong style={{ display: 'block', fontSize: '0.8rem', color: '#0f172a' }}>Reuse Existing Info</strong>
-                <span style={{ fontSize: '0.7rem', color: '#64748b' }}>Retain customer, work & parameters for new location</span>
-              </div>
-            </button>
-
-            {/* Option C: Import Customer Report */}
-            <button
-              type="button"
-              onClick={() => {
-                setShowAddMenu(false);
-                if (onOpenCustomerImport) onOpenCustomerImport();
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: '0.6rem',
-                padding: '0.5rem 0.65rem',
-                borderRadius: '6px',
-                border: 'none',
-                background: 'transparent',
-                textAlign: 'left',
-                cursor: 'pointer',
-                fontSize: '0.8rem',
-                color: '#0f172a'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-              <div style={{
-                width: '24px',
-                height: '24px',
-                borderRadius: '6px',
-                background: '#fffbeb',
-                color: '#d97706',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                marginTop: '1px'
-              }}>
-                <FaHistory size={12} />
-              </div>
-              <div>
-                <strong style={{ display: 'block', fontSize: '0.8rem', color: '#0f172a' }}>Import Previous Report</strong>
-                <span style={{ fontSize: '0.7rem', color: '#64748b' }}>Search previous customer reports from database</span>
-              </div>
-            </button>
-          </div>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            if (onOpenCustomerImport) onOpenCustomerImport();
+          }}
+          title="Search previous customer reports from database"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.4rem',
+            backgroundColor: '#fffbeb',
+            color: '#b45309',
+            border: '1px solid #fde68a',
+            borderRadius: '8px',
+            padding: '0.45rem 0.85rem',
+            fontSize: '0.8rem',
+            fontWeight: 600,
+            cursor: 'pointer'
+          }}
+        >
+          <FaHistory size={12} />
+          <span>Import Previous Report</span>
+        </button>
+      </div>
       </div>
 
       {/* 3. Reports List with Single Print/Download Actions */}
       <div
         style={{
           display: 'flex',
-          flexDirection: 'column',
-          gap: '0.45rem',
-          maxHeight: '380px',
-          overflowY: 'auto',
-          paddingRight: '2px'
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: '0.65rem'
         }}
       >
         {reports.map((rep, idx) => {
@@ -485,10 +378,12 @@ export const MultiReportNavigator = ({
       {reports.length > 1 && (
         <div style={{
           borderTop: '1px solid #f1f5f9',
-          paddingTop: '0.75rem',
+          paddingTop: '0.55rem',
           display: 'flex',
-          flexDirection: 'column',
-          gap: '0.45rem'
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: '0.5rem'
         }}>
           {/* Action 1: Save All Reports */}
           <button
@@ -496,8 +391,7 @@ export const MultiReportNavigator = ({
             onClick={onSaveAll}
             disabled={isBatchSaving}
             style={{
-              width: '100%',
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '0.4rem',
@@ -505,9 +399,9 @@ export const MultiReportNavigator = ({
               color: '#ffffff',
               border: 'none',
               borderRadius: '7px',
-              padding: '0.5rem',
-              fontSize: '0.8rem',
-              fontWeight: 700,
+              padding: '0.4rem 0.85rem',
+              fontSize: '0.78rem',
+              fontWeight: 600,
               cursor: isBatchSaving ? 'not-allowed' : 'pointer'
             }}
           >
@@ -520,8 +414,7 @@ export const MultiReportNavigator = ({
             type="button"
             onClick={onPrintAllCombined}
             style={{
-              width: '100%',
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '0.4rem',
@@ -529,9 +422,9 @@ export const MultiReportNavigator = ({
               color: '#ffffff',
               border: 'none',
               borderRadius: '7px',
-              padding: '0.5rem',
-              fontSize: '0.8rem',
-              fontWeight: 700,
+              padding: '0.4rem 0.85rem',
+              fontSize: '0.78rem',
+              fontWeight: 600,
               cursor: 'pointer'
             }}
             title="Prints all reports in a single combined document or saves as one PDF"
@@ -545,8 +438,7 @@ export const MultiReportNavigator = ({
             type="button"
             onClick={onDownloadAllZip}
             style={{
-              width: '100%',
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '0.4rem',
@@ -554,7 +446,7 @@ export const MultiReportNavigator = ({
               color: '#047857',
               border: '1px solid #a7f3d0',
               borderRadius: '7px',
-              padding: '0.45rem',
+              padding: '0.4rem 0.85rem',
               fontSize: '0.78rem',
               fontWeight: 600,
               cursor: 'pointer'

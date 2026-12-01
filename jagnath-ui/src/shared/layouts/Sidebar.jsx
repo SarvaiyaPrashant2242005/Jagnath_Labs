@@ -385,28 +385,17 @@ const Sidebar = ({ activeTab, onTabChange, onNewRequest, sidebarRef, isOpen = tr
                     <span>Test Reports</span>
                   </div>
                 </Link>
-              </div>
-            </div>
-
-            {/* 4. Reports Dropdown */}
-            <div className="menu-group">
-              <div className={`submenu-container ${openGroup === 'reports' ? 'open' : ''}`}>
-                {[
-                  { name: 'Reports', key: 'reports', route: '/reports', icon: <FaFileAlt size={14} /> },
-                  { name: 'Invoices', key: 'invoices', route: '/invoices', icon: <FaFileInvoiceDollar size={14} /> },
-                  { name: 'Dispatch', key: 'dispatch', route: '/dispatch', icon: <FaTruck size={14} /> },
-                  { name: 'Settings', key: 'settings', route: '/settings', icon: <FaCog size={14} /> }
-                ].map(item => (
-                  <Link
-                    key={item.key}
-                    to={item.route}
-                    className={`submenu-item ${activeTab === item.key ? 'active-sub' : ''}`}
-                    onClick={() => handleItemClick(item.key)}
-                  >
-                    {item.icon}
-                    <span>{item.name}</span>
-                  </Link>
-                ))}
+                <Link
+                  to="/invoices"
+                  className={`submenu-item ${activeTab === 'invoices' ? 'active-sub' : ''}`}
+                  onClick={() => handleItemClick('invoices')}
+                  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                    <FaFileInvoiceDollar size={14} />
+                    <span>Invoices</span>
+                  </div>
+                </Link>
               </div>
             </div>
           </nav>

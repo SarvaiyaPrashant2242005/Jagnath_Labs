@@ -249,67 +249,6 @@ export default function CertificatesView({ onNavigateTab, onAppointmentClick }) 
         </section>
 
         {/* =================================================================
-           2. FSSAI Approved Laboratory (Matches Screenshot 4)
-           ================================================================= */}
-        <section className="jlt-cert-section" style={{ borderBottom: '1px solid #e2e8f0', paddingBottom: '3.5rem', marginBottom: '3.5rem' }}>
-          <div className="jlt-service-row">
-            {/* Left Content */}
-            <div className="jlt-service-content">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.4rem' }}>
-                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#fdf2f8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <ShieldCheck size={26} color="#e11d48" />
-                </div>
-                <h2 style={{ fontSize: '1.9rem', fontWeight: 800, margin: 0, color: '#1e293b' }}>
-                  FSSAI Approved Laboratory
-                </h2>
-              </div>
-              <p style={{ color: '#e11d48', fontWeight: 700, fontSize: '0.92rem', marginBottom: '1.1rem' }}>
-                Food Safety and Standards Authority of India
-              </p>
-              <p style={{ color: '#475569', fontSize: '0.95rem', lineHeight: 1.65, marginBottom: '1.5rem' }}>
-                Approved by FSSAI under the Food Safety and Standards Act, 2006, our laboratory is authorised to conduct 
-                official food testing for regulatory compliance. This approval enables us to issue test reports that are 
-                accepted by food businesses, regulators, and export authorities across India.
-              </p>
-
-              {/* Key Benefits Box */}
-              <div style={{ background: '#fff1f2', padding: '1.25rem', borderRadius: '12px', border: '1px solid #fecdd3' }}>
-                <h4 style={{ fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#e11d48', margin: '0 0 0.85rem 0' }}>
-                  KEY BENEFITS
-                </h4>
-                <div className="jlt-cert-benefits-grid">
-                  <div className="jlt-service-sub-bullet">
-                    <CheckCircle2 size={16} color="#e11d48" />
-                    <span style={{ fontSize: '0.88rem', color: '#334155' }}>Official food testing authority</span>
-                  </div>
-                  <div className="jlt-service-sub-bullet">
-                    <CheckCircle2 size={16} color="#e11d48" />
-                    <span style={{ fontSize: '0.88rem', color: '#334155' }}>Covers packaged & raw food</span>
-                  </div>
-                  <div className="jlt-service-sub-bullet">
-                    <CheckCircle2 size={16} color="#e11d48" />
-                    <span style={{ fontSize: '0.88rem', color: '#334155' }}>Adulteration & contaminant testing</span>
-                  </div>
-                  <div className="jlt-service-sub-bullet">
-                    <CheckCircle2 size={16} color="#e11d48" />
-                    <span style={{ fontSize: '0.88rem', color: '#334155' }}>Export compliance reports</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Image with pink FSSAI badge */}
-            <div className="jlt-service-img-box">
-              <span className="jlt-service-img-badge" style={{ background: '#e11d48' }}>FSSAI</span>
-              <img 
-                src="/assets/reference_images/2268874760.webp" 
-                alt="FSSAI Approved Food Testing Laboratory" 
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* =================================================================
            3. ISO/IEC 17025 Compliant (Matches Screenshot 5)
            ================================================================= */}
         <section className="jlt-cert-section" style={{ borderBottom: '1px solid #e2e8f0', paddingBottom: '3.5rem', marginBottom: '3.5rem' }}>

@@ -85,28 +85,12 @@ export const resolveLogoUrl = (report, company) => {
  */
 export const paginateParameters = (paramsList = []) => {
   const total = paramsList.length;
-  if (total <= 8) {
-    return [paramsList];
-  }
+  if (total === 0) return [[]];
 
   const pages = [];
-  // Page 1: metadata table is present
-  const page1Items = paramsList.slice(0, 18);
-  pages.push(page1Items);
-
-  let remaining = paramsList.slice(18);
-  while (remaining.length > 0) {
-    // If remaining can fit along with terms + signatures on the final page (<= 14 items)
-    if (remaining.length <= 14) {
-      pages.push(remaining);
-      break;
-    }
-    // If remaining is larger than 14, take 25 items for intermediate continuation page
-    const chunk = remaining.slice(0, 25);
-    pages.push(chunk);
-    remaining = remaining.slice(25);
+  for (let i = 0; i < total; i += 15) {
+    pages.push(paramsList.slice(i, i + 15));
   }
-
   return pages;
 };
 
@@ -118,7 +102,7 @@ export const paginateParameters = (paramsList = []) => {
  * 3. Right-align the company designation/tagline below the green separator line.
  * 4. Maintain existing icons, colors, typography, spacing and watermark.
  */
-export const ReportFooter = () => (
+export const ReportFooter = ({ pageNumber = 1, totalPages = 1 }) => (
   <div
     className="letterhead-footer-section"
     style={{
@@ -157,8 +141,11 @@ export const ReportFooter = () => (
       </div>
     </div>
 
-    {/* Green Horizontal Separator */}
-    <div style={{ borderTop: '1.2px solid #059669', margin: '4px 0 3px 0' }} />
+    {/* Page Number + Green Horizontal Separator */}
+    <div style={{ textAlign: 'right', fontSize: '0.68rem', fontWeight: 600, color: '#334155', marginBottom: '2px' }}>
+      Page {pageNumber} of {totalPages}
+    </div>
+    <div style={{ borderTop: '1.2px solid #059669', margin: '2px 0 3px 0' }} />
 
     {/* GPCB Schedule-II Auditors Tagline Right-Aligned */}
     <div
@@ -179,7 +166,7 @@ export const ReportFooter = () => (
 /**
  * Reusable Metadata Identification Table (Page 1)
  */
-export const ReportMetadataTable = ({ report }) => (
+export const ReportMetadataTable = ({ report, company }) => (
   <table
     className="tr-meta-table"
     style={{
@@ -200,26 +187,13 @@ export const ReportMetadataTable = ({ report }) => (
     <tbody>
       <tr>
         <td
-          colSpan={2}
-          rowSpan={2}
+          colSpan={4}
           style={{
             border: '1px solid #000000',
-            padding: '2.5px 5px',
+            padding: '2px 5px',
+            textAlign: 'right',
             fontWeight: 'bold',
-            fontSize: '0.82rem',
-            verticalAlign: 'middle'
-          }}
-        >
-          D- {report?.reportNumber || report?.referenceNo || 'N/A'}
-        </td>
-        <td
-          colSpan={2}
-          style={{
-            border: '1px solid #000000',
-            padding: '2.5px 5px',
-            textAlign: 'left',
-            fontWeight: 'bold',
-            fontSize: '0.8rem'
+            fontSize: '0.78rem'
           }}
         >
           {report?.formatNo || 'Format No. 7.8 F-02'}
@@ -229,14 +203,32 @@ export const ReportMetadataTable = ({ report }) => (
         <td
           colSpan={2}
           style={{
-            border: '1px solid #000000',
+            borderTop: '1px solid #000000',
+            borderBottom: '1px solid #000000',
+            borderLeft: '1px solid #000000',
+            borderRight: 'none',
             padding: '2.5px 5px',
-            textAlign: 'left',
             fontWeight: 'bold',
-            fontSize: '0.8rem'
+            fontSize: '0.8rem',
+            verticalAlign: 'middle'
           }}
         >
-          Date: - {formatDateDDMMYYYY(report?.formatDate || report?.dateOfReceipt || new Date().toISOString())}
+          {report?.ulrNumber ? `ULR- ${report.ulrNumber}` : `ULR- ${report?.reportNumber || report?.referenceNo || 'N/A'}`}
+        </td>
+        <td
+          colSpan={2}
+          style={{
+            borderTop: '1px solid #000000',
+            borderBottom: '1px solid #000000',
+            borderRight: '1px solid #000000',
+            borderLeft: 'none',
+            padding: '2.5px 5px',
+            textAlign: 'right',
+            fontWeight: 'bold',
+            fontSize: '0.78rem'
+          }}
+        >
+          Date: - {formatDateDDMMYYYY(report?.formatDate || report?.reportDate || report?.dateOfReceipt || new Date().toISOString())}
         </td>
       </tr>
 
@@ -259,7 +251,14 @@ export const ReportMetadataTable = ({ report }) => (
       <tr>
         <td style={{ border: '1px solid #000000', padding: '2.5px 5px', verticalAlign: 'top' }}>Report Issued To</td>
         <td colSpan={3} style={{ border: '1px solid #000000', padding: '2.5px 5px', fontWeight: 'bold', whiteSpace: 'pre-wrap' }}>
-          {report?.reportIssuedTo || report?.agencyName || '-'}
+          {company?.company_name || company?.companyName || report?.companyName || report?.reportIssuedTo || report?.agencyName || '-'}
+        </td>
+      </tr>
+
+      <tr>
+        <td style={{ border: '1px solid #000000', padding: '2.5px 5px' }}>Sample ID No</td>
+        <td colSpan={3} style={{ border: '1px solid #000000', padding: '2.5px 5px', fontWeight: 'bold' }}>
+          {report?.sampleIdNumber || '-'}
         </td>
       </tr>
 
@@ -279,8 +278,8 @@ export const ReportMetadataTable = ({ report }) => (
 
       <tr>
         <td style={{ border: '1px solid #000000', padding: '2.5px 5px', verticalAlign: 'top' }}>Name of Agency/Company</td>
-        <td colSpan={3} style={{ border: '1px solid #000000', padding: '2.5px 5px' }}>
-          <div style={{ fontWeight: 'bold', whiteSpace: 'pre-wrap' }}>
+        <td colSpan={3} style={{ border: '1px solid #000000', padding: '2.5px 5px', fontWeight: 'bold', fontStyle: 'italic' }}>
+          <div style={{ whiteSpace: 'pre-wrap' }}>
             {report?.agencyName || (report?.reportIssuedTo ? report.reportIssuedTo.split('\n')[0] : '')}
           </div>
           {report?.agencyAddress && (
@@ -324,34 +323,45 @@ export const ReportMetadataTable = ({ report }) => (
 /**
  * Reusable Parameter Table Component
  */
-export const ReportParametersTable = ({ paramsList, showLimits, borderTopNone = true }) => (
+export const ReportParametersTable = ({ paramsList, showLimits, borderTopNone = true, showHeader = true }) => (
   <table
     className="tr-params-table"
     style={{
       width: '100%',
       borderCollapse: 'collapse',
-      fontSize: '0.74rem',
+      fontSize: '0.68rem',
+      lineHeight: 1.15,
       border: '1px solid #000000',
       borderTop: borderTopNone ? 'none' : '1px solid #000000',
       marginBottom: '0',
       tableLayout: 'fixed', wordBreak: 'break-word'
     }}
   >
-    <thead>
-      <tr style={{ textAlign: 'center', fontWeight: 'bold', borderBottom: '1px solid #000000' }}>
-        <th style={{ width: '8%', padding: '3px 2px', borderRight: '1px solid #000000', textAlign: 'center' }}>SR.NO.</th>
-        <th style={{ width: showLimits ? '28%' : '38%', padding: '3px 4px', borderRight: '1px solid #000000', textAlign: 'center' }}>TESTS PARAMETERS</th>
-        <th style={{ width: showLimits ? '25%' : '34%', padding: '3px 4px', borderRight: '1px solid #000000', textAlign: 'center' }}>REFERENCE METHOD</th>
-        <th style={{ width: '11%', padding: '3px 2px', borderRight: '1px solid #000000', textAlign: 'center' }}>UNIT</th>
-        <th style={{ width: '13%', padding: '3px 2px', borderRight: showLimits ? '1px solid #000000' : 'none', textAlign: 'center' }}>RESULTS</th>
-        {showLimits && (
-          <th style={{ width: '15%', padding: '2px 2px', textAlign: 'center' }}>
-            PERMISSIBLE LIMIT <br />
-            <span style={{ fontSize: '0.62rem', fontWeight: 'normal' }}>(IS 10500:2012)</span>
-          </th>
-        )}
-      </tr>
-    </thead>
+    <colgroup>
+      <col style={{ width: '8%' }} />
+      <col style={{ width: showLimits ? '28%' : '38%' }} />
+      <col style={{ width: showLimits ? '25%' : '34%' }} />
+      <col style={{ width: '11%' }} />
+      <col style={{ width: '13%' }} />
+      {showLimits && <col style={{ width: '15%' }} />}
+    </colgroup>
+    {showHeader && (
+      <thead>
+        <tr style={{ textAlign: 'center', fontWeight: 'bold', borderBottom: '1px solid #000000' }}>
+          <th style={{ width: '8%', padding: '3px 2px', borderRight: '1px solid #000000', textAlign: 'center' }}>SR.NO.</th>
+          <th style={{ width: showLimits ? '28%' : '38%', padding: '3px 4px', borderRight: '1px solid #000000', textAlign: 'center' }}>TESTS PARAMETERS</th>
+          <th style={{ width: showLimits ? '25%' : '34%', padding: '3px 4px', borderRight: '1px solid #000000', textAlign: 'center' }}>REFERENCE METHOD</th>
+          <th style={{ width: '11%', padding: '3px 2px', borderRight: '1px solid #000000', textAlign: 'center' }}>UNIT</th>
+          <th style={{ width: '13%', padding: '3px 2px', borderRight: showLimits ? '1px solid #000000' : 'none', textAlign: 'center' }}>RESULTS</th>
+          {showLimits && (
+            <th style={{ width: '15%', padding: '2px 2px', textAlign: 'center' }}>
+              PERMISSIBLE LIMIT <br />
+              <span style={{ fontSize: '0.62rem', fontWeight: 'normal' }}>(IS 10500:2012)</span>
+            </th>
+          )}
+        </tr>
+      </thead>
+    )}
     <tbody>
       {paramsList.length === 0 ? (
         <tr>
@@ -364,23 +374,23 @@ export const ReportParametersTable = ({ paramsList, showLimits, borderTopNone = 
           const isBold = shouldBoldResult(param.result, param.permissibleLimit);
           return (
             <tr key={index} style={{ borderBottom: '1px solid #000000' }}>
-              <td style={{ textAlign: 'center', padding: '2.5px 2px', borderRight: '1px solid #000000' }}>
+              <td style={{ textAlign: 'center', padding: '1.5px 2px', borderRight: '1px solid #000000' }}>
                 {param.srNo || String(index + 1).padStart(2, '0')}
               </td>
-              <td style={{ padding: '2.5px 5px', borderRight: '1px solid #000000', fontWeight: 'bold', textAlign: 'left' }}>
+              <td style={{ padding: '1.5px 4px', borderRight: '1px solid #000000', fontWeight: 'normal', textAlign: 'left' }}>
                 {sanitizeSamplingParamName(param.parameterName) || '-'}
               </td>
-              <td style={{ padding: '2.5px 5px', borderRight: '1px solid #000000', textAlign: 'center' }}>
+              <td style={{ padding: '1.5px 4px', borderRight: '1px solid #000000', textAlign: 'center' }}>
                 {param.referenceMethod || '-'}
               </td>
-              <td style={{ padding: '2.5px 2px', borderRight: '1px solid #000000', textAlign: 'center' }}>
+              <td style={{ padding: '1.5px 2px', borderRight: '1px solid #000000', textAlign: 'center' }}>
                 {param.unit || '-'}
               </td>
-              <td style={{ padding: '2.5px 2px', borderRight: showLimits ? '1px solid #000000' : 'none', textAlign: 'center', fontWeight: isBold ? 'bold' : 'normal' }}>
+              <td style={{ padding: '1.5px 2px', borderRight: showLimits ? '1px solid #000000' : 'none', textAlign: 'center', fontWeight: isBold ? 'bold' : 'normal' }}>
                 {param.result || '-'}
               </td>
               {showLimits && (
-                <td style={{ padding: '2.5px 2px', textAlign: 'center' }}>
+                <td style={{ padding: '1.5px 2px', textAlign: 'center' }}>
                   {param.permissibleLimit || '-'}
                 </td>
               )}
@@ -396,20 +406,19 @@ export const ReportParametersTable = ({ paramsList, showLimits, borderTopNone = 
  * Reusable Signatures and Closing Section (Final Page Only)
  */
 export const ReportClosingSection = ({ report, termsText }) => (
-  <div className="tr-closing-container">
+  <div className="tr-closing-container" style={{ marginTop: '4px' }}>
     {/* Terms & Conditions Section */}
     <div
       style={{
         border: '1px solid #000000',
-        borderTop: 'none',
         padding: '4px 6px',
         fontSize: '0.58rem',
         lineHeight: '1.2',
         textAlign: 'justify'
       }}
     >
-      <div style={{ fontWeight: 'bold', textDecoration: 'underline', marginBottom: '1px' }}>
-        This Report is Issued Under Following Terms & Conditions:
+      <div style={{ fontWeight: 'bold', marginBottom: '1px' }}>
+        This Report is Issued Under Following Terms & Conditions: -
       </div>
       <div>{termsText}</div>
     </div>
@@ -418,7 +427,7 @@ export const ReportClosingSection = ({ report, termsText }) => (
     <div
       style={{
         border: '1px solid #000000',
-        borderTop: 'none',
+        marginTop: '4px',
         padding: '5px 8px',
         display: 'flex',
         justifyContent: 'space-between',
@@ -428,7 +437,7 @@ export const ReportClosingSection = ({ report, termsText }) => (
     >
       {/* Left Side: Reviewed by & Analyst Photo / Signature */}
       <div style={{ textAlign: 'left', minWidth: '180px' }}>
-        <div style={{ fontWeight: 'bold', fontSize: '0.72rem' }}>Reviewed by,</div>
+        <div style={{ fontWeight: 'bold', fontSize: '0.72rem' }}>Approved by,</div>
         <div style={{ fontSize: '0.68rem', fontWeight: 'bold', color: '#1e293b' }}>
           ({report?.reviewedByAnalyst || 'Sr. Analyst / Analyst'})
         </div>
@@ -477,15 +486,39 @@ export const ReportClosingSection = ({ report, termsText }) => (
           )}
         </div>
 
-        <div style={{ fontWeight: 'bold', fontSize: '0.72rem' }}>
-          ({report?.authorizedSignatory || 'prashant'})
-        </div>
-        <div style={{ fontWeight: 'bold', fontSize: '0.68rem', color: '#0f172a' }}>
-          ({report?.authorizedSignatoryPersons || 'Mr. Parvin Raiyani / Mr. Ankit Rathod'})
-        </div>
-        <div style={{ fontWeight: 'bold', fontSize: '0.72rem' }}>
-          Authorized Signatory
-        </div>
+        {(report?.showQualityManager || report?.showTechnicalManager) ? (
+          <>
+            <div style={{ fontWeight: 'bold', fontSize: '0.72rem' }}>
+              ({[
+                report?.showQualityManager ? 'Quality Manager' : null,
+                report?.showTechnicalManager ? 'Technical Manager' : null
+              ].filter(Boolean).join(' / ')})
+            </div>
+            {(report?.qualityManagerName || report?.technicalManagerName) && (
+              <div style={{ fontWeight: 'bold', fontSize: '0.68rem', color: '#0f172a' }}>
+                ({[
+                  report?.showQualityManager && report?.qualityManagerName ? report.qualityManagerName : null,
+                  report?.showTechnicalManager && report?.technicalManagerName ? report.technicalManagerName : null
+                ].filter(Boolean).join(' / ')})
+              </div>
+            )}
+            <div style={{ fontWeight: 'bold', fontSize: '0.72rem' }}>
+              Authorized Signatory
+            </div>
+          </>
+        ) : (
+          <>
+            <div style={{ fontWeight: 'bold', fontSize: '0.72rem' }}>
+              ({report?.authorizedSignatory || 'Quality / Technical Manager'})
+            </div>
+            <div style={{ fontWeight: 'bold', fontSize: '0.68rem', color: '#0f172a' }}>
+              ({report?.authorizedSignatoryPersons || 'Mr. Purvin Raiyani / Mr. Ankit Rathod'})
+            </div>
+            <div style={{ fontWeight: 'bold', fontSize: '0.72rem' }}>
+              Authorized Signatory
+            </div>
+          </>
+        )}
       </div>
     </div>
 
@@ -544,11 +577,11 @@ export const TestReportDocument = ({
             style={{
               width: '100%',
               maxWidth: isPrintMode ? '210mm' : '100%',
-              minHeight: '297mm',
+              minHeight: isPrintMode ? '288mm' : '297mm',
               display: 'flex',
               flexDirection: 'column',
               margin: pageIdx > 0 ? (isPrintMode ? '0' : '20px auto 0 auto') : '0 auto',
-              padding: isPrintMode ? '8mm 12mm' : '8mm 12mm',
+              padding: '6mm 12mm',
               boxSizing: 'border-box',
               backgroundColor: '#ffffff',
               fontFamily: '"Times New Roman", Times, serif',
@@ -618,24 +651,26 @@ export const TestReportDocument = ({
                 <div style={{ height: '48px', marginBottom: '8px' }} />
               )}
 
-              {/* Report Title on EVERY page */}
-              <div
-                style={{
-                  textAlign: 'center',
-                  fontSize: '1.25rem',
-                  fontWeight: 'bold',
-                  textDecoration: 'underline',
-                  marginTop: '4px',
-                  marginBottom: '10px',
-                  letterSpacing: '0.5px'
-                }}
-              >
-                TEST REPORT
-              </div>
+              {/* Report Title on Page 1 only */}
+              {isFirstPage && (
+                <div
+                  style={{
+                    textAlign: 'center',
+                    fontSize: '1.25rem',
+                    fontWeight: 'bold',
+                    textDecoration: 'underline',
+                    marginTop: '2px',
+                    marginBottom: '4px',
+                    letterSpacing: '0.5px'
+                  }}
+                >
+                  TEST CERTIFICATE
+                </div>
+              )}
 
               {/* Identification Metadata Table (Only on Page 1) */}
               {isFirstPage && (
-                <ReportMetadataTable report={report} />
+                <ReportMetadataTable report={report} company={company} />
               )}
 
               {/* Section Heading Banner (e.g. WATER (NATURAL) or PANIPURI) */}
@@ -663,6 +698,7 @@ export const TestReportDocument = ({
                 paramsList={pageItems}
                 showLimits={showLimits}
                 borderTopNone={isFirstPage}
+                showHeader={isFirstPage}
               />
 
               {/* Final Page Elements ONLY: Terms, Signatures, End Divider */}
@@ -670,13 +706,10 @@ export const TestReportDocument = ({
                 <ReportClosingSection report={report} termsText={termsText} />
               )}
 
-              {/* Official Letterhead Footer ONLY ON FINAL PAGE */}
-              {withHeaderFooter && isLastPage && (
-                <ReportFooter />
-              )}
-
-              {/* Blank spacing on non-final pages */}
-              {(!isLastPage || !withHeaderFooter) && (
+              {/* Official Letterhead Footer on EVERY page */}
+              {withHeaderFooter ? (
+                <ReportFooter pageNumber={pageIdx + 1} totalPages={pages.length} />
+              ) : (
                 <div style={{ height: '18px', marginTop: 'auto' }} />
               )}
             </div>
@@ -735,7 +768,7 @@ export const generateTestReportHtml = (report = {}, parameters = [], options = {
       }).join('');
 
     return `
-      <div class="test-report-page letterhead-sheet" style="position: relative; ${(!isLastPage || pageBreak) ? 'page-break-after: always; break-after: page;' : ''} padding: 8mm 12mm; box-sizing: border-box; width: 210mm; min-height: 297mm; display: flex; flex-direction: column; margin: 0 auto; background-color: #ffffff; background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 21px, rgba(16, 185, 129, 0.07) 22px); font-family: 'Times New Roman', Times, serif; color: #000000; line-height: 1.25; overflow: hidden;">
+      <div class="test-report-page letterhead-sheet" style="position: relative; ${(!isLastPage || pageBreak) ? 'page-break-after: always; break-after: page;' : ''} padding: 6mm 12mm; box-sizing: border-box; width: 210mm; min-height: 288mm; display: flex; flex-direction: column; margin: 0 auto; background-color: #ffffff; background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 21px, rgba(16, 185, 129, 0.07) 22px); font-family: 'Times New Roman', Times, serif; color: #000000; line-height: 1.25;">
         <!-- Background Watermark Image on EVERY page -->
         <img
           src="/images/letterpad_watermark.png"

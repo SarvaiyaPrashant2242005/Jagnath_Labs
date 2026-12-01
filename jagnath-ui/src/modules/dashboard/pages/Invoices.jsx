@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { FaFileInvoiceDollar, FaTimes, FaPrint, FaDownload, FaEye } from 'react-icons/fa';
 import testRequestService from '../../../shared/services/testRequestService';
 import companyService from '../../../shared/services/companyService';
+import TaxInvoiceDocument from '../components/TaxInvoiceDocument';
 
 const Invoices = () => {
   const [requests, setRequests] = useState([]);
@@ -130,74 +131,83 @@ TOTAL DUE                        ₹${inv.amount}.00
       )}
 
       {/* Invoice list table block */}
-      <div className="comp-card">
-        <div className="comp-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: '0.9rem', color: 'var(--text-light)', fontWeight: 600 }}>
-            {isLoading ? 'Loading...' : `${invoices.length} invoices generated`}
+      <div style={{ background: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px -2px rgba(15, 23, 42, 0.06)', overflow: 'hidden' }}>
+        <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <FaFileInvoiceDollar style={{ color: '#059669', fontSize: '1.1rem' }} />
+            <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: '#0f172a' }}>Tax Invoices</h2>
+          </div>
+          <span style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600, background: '#e2e8f0', padding: '0.25rem 0.65rem', borderRadius: '999px' }}>
+            {isLoading ? 'Loading...' : `${invoices.length} invoices`}
           </span>
         </div>
 
-        <div className="comp-table-wrapper">
-          <table className="comp-table">
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
             <thead>
-              <tr>
-                <th>Invoice No</th>
-                <th>TR Number</th>
-                <th>Company</th>
-                <th>Client</th>
-                <th>Amount</th>
-                <th>Status</th>
-                <th>Actions</th>
+              <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', textAlign: 'left', color: '#475569', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                <th style={{ padding: '12px 16px' }}>Invoice No</th>
+                <th style={{ padding: '12px 16px' }}>TR Number</th>
+                <th style={{ padding: '12px 16px' }}>Company</th>
+                <th style={{ padding: '12px 16px' }}>Client</th>
+                <th style={{ padding: '12px 16px' }}>Amount</th>
+                <th style={{ padding: '12px 16px' }}>Status</th>
+                <th style={{ padding: '12px 16px' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan="7" style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-light)' }}>
-                    <span className="spinner" style={{ display: 'inline-block', marginRight: '0.5rem' }}></span>
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '3rem', color: '#64748b' }}>
                     Loading invoice registry...
                   </td>
                 </tr>
               ) : invoices.length === 0 ? (
                 <tr>
-                  <td colSpan="7" style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-light)' }}>
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '3rem', color: '#64748b' }}>
                     No invoices registered. Create test requests to generate invoices.
                   </td>
                 </tr>
               ) : (
                 invoices.map(inv => (
-                  <tr key={inv.id}>
-                    <td className="comp-text-medium" style={{ fontWeight: 700 }}>{inv.invoiceNo}</td>
-                    <td className="comp-text-light">{inv.trNo}</td>
-                    <td className="comp-text-medium">{inv.company}</td>
-                    <td className="comp-text-medium">{inv.client}</td>
-                    <td className="comp-text-medium" style={{ fontWeight: 700 }}>₹{inv.amount}</td>
-                    <td>
-                      <span 
-                        className={`comp-type-badge`} 
-                        style={{ 
-                          backgroundColor: inv.status === 'Paid' ? 'rgba(80, 200, 120, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                          color: inv.status === 'Paid' ? 'var(--secondary-dark)' : '#EF4444'
+                  <tr key={inv.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                    <td style={{ padding: '12px 16px', fontWeight: 700, color: '#0f172a' }}>{inv.invoiceNo}</td>
+                    <td style={{ padding: '12px 16px', color: '#64748b' }}>{inv.trNo}</td>
+                    <td style={{ padding: '12px 16px', color: '#334155' }}>{inv.company}</td>
+                    <td style={{ padding: '12px 16px', color: '#334155', fontWeight: 500 }}>{inv.client}</td>
+                    <td style={{ padding: '12px 16px', fontWeight: 700, color: '#0f172a' }}>₹{inv.amount}</td>
+                    <td style={{ padding: '12px 16px' }}>
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          padding: '0.2rem 0.6rem',
+                          borderRadius: '999px',
+                          fontSize: '0.75rem',
+                          fontWeight: 600,
+                          backgroundColor: inv.status === 'Paid' ? '#dcfce7' : '#fee2e2',
+                          color: inv.status === 'Paid' ? '#15803d' : '#dc2626'
                         }}
                       >
                         {inv.status}
                       </span>
                     </td>
-                    <td>
-                      <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                        <button 
+                    <td style={{ padding: '12px 16px' }}>
+                      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                        <button
                           onClick={() => setSelectedInvoice(inv)}
-                          style={{ background: 'none', border: 'none', color: 'var(--primary-dark)', cursor: 'pointer', fontSize: '1rem' }}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe', borderRadius: '6px', padding: '0.35rem 0.65rem', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 600 }}
                           title="View Invoice Detail"
                         >
-                          <FaEye />
+                          <FaEye size={12} />
+                          <span>View</span>
                         </button>
-                        <button 
+                        <button
                           onClick={() => handleDownload(inv)}
-                          style={{ background: 'none', border: 'none', color: 'var(--secondary-dark)', cursor: 'pointer', fontSize: '1rem' }}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', borderRadius: '6px', padding: '0.35rem 0.65rem', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 600 }}
                           title="Download Invoice"
                         >
-                          <FaDownload />
+                          <FaDownload size={12} />
+                          <span>Download</span>
                         </button>
                       </div>
                     </td>
@@ -209,91 +219,74 @@ TOTAL DUE                        ₹${inv.amount}.00
         </div>
       </div>
 
-      {/* Invoice details preview drawer */}
+      {/* Invoice details preview modal */}
       {selectedInvoice && (
-        <div className="tr-modal-overlay" onClick={() => setSelectedInvoice(null)}>
-          <div className="tr-modal-drawer" onClick={(e) => e.stopPropagation()} style={{ width: '450px' }}>
-            <div className="tr-drawer-header">
-              <h2 className="tr-drawer-title">Invoice Receipt</h2>
-              <button className="tr-drawer-close" onClick={() => setSelectedInvoice(null)}>
+        <div
+          onClick={() => setSelectedInvoice(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backdropFilter: 'blur(3px)',
+            zIndex: 9999,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '1.25rem'
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '860px',
+              maxWidth: '95vw',
+              maxHeight: '92vh',
+              background: '#ffffff',
+              borderRadius: '14px',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.3)',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden'
+            }}
+          >
+            <div style={{ padding: '0.9rem 1.25rem', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc' }}>
+              <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: '#0f172a' }}>
+                TAX INVOICE — {selectedInvoice.invoiceNo}
+              </h2>
+              <button
+                onClick={() => setSelectedInvoice(null)}
+                style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#475569' }}
+              >
                 <FaTimes />
               </button>
             </div>
 
-            <div className="tr-drawer-body" id="printable-invoice-content" style={{ padding: '1.5rem', fontFamily: 'monospace' }}>
-              <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--primary-dark)', margin: 0 }}>JAGANATH LABS LIMS</h3>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-light)' }}>Premium Pathology & Medical Diagnostics</span>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', marginBottom: '1rem', borderBottom: '1px dashed #E2E8F0', paddingBottom: '0.5rem' }}>
-                <div>
-                  <strong>Invoice No:</strong> {selectedInvoice.invoiceNo}<br />
-                  <strong>TR Ref:</strong> {selectedInvoice.trNo}
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <strong>Date:</strong> {selectedInvoice.date}<br />
-                  <strong>Status:</strong> <span style={{ color: selectedInvoice.status === 'Paid' ? 'green' : 'red', fontWeight: 'bold' }}>{selectedInvoice.status}</span>
-                </div>
-              </div>
-
-              <div style={{ fontSize: '0.8rem', marginBottom: '1rem', background: '#F8FAFC', padding: '0.75rem', borderRadius: '4px' }}>
-                <div style={{ marginBottom: '0.5rem', borderBottom: '1px solid #E2E8F0', paddingBottom: '0.35rem' }}>
-                  <strong>From:</strong><br />
-                  <span style={{ fontWeight: 600 }}>{selectedInvoice.company}</span><br />
-                  {selectedInvoice.companyAddress && <span>{selectedInvoice.companyAddress}<br /></span>}
-                  {selectedInvoice.companyGstNo && <span><strong>GSTIN:</strong> {selectedInvoice.companyGstNo}<br /></span>}
-                  {selectedInvoice.companyUdyamNo && <span><strong>Udyam No:</strong> {selectedInvoice.companyUdyamNo}<br /></span>}
-                </div>
-                <div>
-                  <strong>Billed To:</strong><br />
-                  <span style={{ fontWeight: 600 }}>{selectedInvoice.client}</span><br />
-                  {selectedInvoice.contactPerson && <span>Kind Attn: {selectedInvoice.contactPerson}<br /></span>}
-                  {selectedInvoice.clientAddress && <span>{selectedInvoice.clientAddress}<br /></span>}
-                  {selectedInvoice.clientGstNo && <span><strong>GSTIN:</strong> {selectedInvoice.clientGstNo}<br /></span>}
-                  {selectedInvoice.clientUdyamNo && <span><strong>Udyam Reg. No:</strong> {selectedInvoice.clientUdyamNo}<br /></span>}
-                  {selectedInvoice.workOrderNo && (
-                    <span><strong>Work Order No:</strong> {selectedInvoice.workOrderNo}
-                      {selectedInvoice.workOrderDate ? ` (Dt: ${String(selectedInvoice.workOrderDate).slice(0, 10)})` : ''}<br />
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <table style={{ width: '100%', fontSize: '0.8rem', borderCollapse: 'collapse', marginBottom: '1.5rem' }}>
-                <thead>
-                  <tr style={{ borderBottom: '1px solid #E2E8F0' }}>
-                    <th style={{ textAlign: 'left', paddingBottom: '0.5rem' }}>Description</th>
-                    <th style={{ textAlign: 'right', paddingBottom: '0.5rem' }}>Qty</th>
-                    <th style={{ textAlign: 'right', paddingBottom: '0.5rem' }}>Price</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td style={{ paddingTop: '0.5rem' }}>Diagnostics & Analysis (Category: {selectedInvoice.category})</td>
-                    <td style={{ textAlign: 'right', paddingTop: '0.5rem' }}>1</td>
-                    <td style={{ textAlign: 'right', paddingTop: '0.5rem' }}>₹{selectedInvoice.amount}.00</td>
-                  </tr>
-                  <tr style={{ borderTop: '1px solid #E2E8F0', fontWeight: 'bold' }}>
-                    <td style={{ paddingTop: '0.5rem' }}>Total Due</td>
-                    <td style={{ textAlign: 'right', paddingTop: '0.5rem' }}></td>
-                    <td style={{ textAlign: 'right', paddingTop: '0.5rem' }}>₹{selectedInvoice.amount}.00</td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <div style={{ textAlign: 'center', fontSize: '0.7rem', color: 'var(--text-light)', borderTop: '1px dashed #E2E8F0', paddingTop: '1rem', marginTop: '1rem' }}>
-                This is a computer-generated invoice receipt.<br />
-                Thank you for choosing Jagnath Labs!
+            <div id="printable-invoice-content" style={{ padding: '1rem', overflowY: 'auto', backgroundColor: '#f1f5f9', flex: 1 }}>
+              <style>{`
+                @media print {
+                  @page { size: A4 portrait; margin: 0; }
+                  body * { visibility: hidden; }
+                  .tax-invoice-sheet, .tax-invoice-sheet * { visibility: visible; }
+                  .tax-invoice-sheet { position: absolute; left: 0; top: 0; width: 210mm; }
+                }
+              `}</style>
+              <div style={{ transform: 'scale(0.85)', transformOrigin: 'top center', marginBottom: '-40mm' }}>
+                <TaxInvoiceDocument invoice={selectedInvoice} company={companyInfo} />
               </div>
             </div>
 
-            <div className="tr-drawer-footer" style={{ gap: '1rem' }}>
-              <button className="tr-cancel-btn" onClick={handlePrint} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'center' }}>
+            <div style={{ padding: '0.85rem 1.25rem', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', background: '#ffffff' }}>
+              <button
+                onClick={handlePrint}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', background: '#2563eb', color: '#ffffff', border: 'none', borderRadius: '8px', padding: '0.5rem 1.1rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}
+              >
                 <FaPrint />
                 <span>Print Invoice</span>
               </button>
-              <button className="tr-submit-btn" onClick={() => handleDownload(selectedInvoice)} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'center' }}>
+              <button
+                onClick={() => handleDownload(selectedInvoice)}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', background: '#059669', color: '#ffffff', border: 'none', borderRadius: '8px', padding: '0.5rem 1.1rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}
+              >
                 <FaDownload />
                 <span>Download</span>
               </button>

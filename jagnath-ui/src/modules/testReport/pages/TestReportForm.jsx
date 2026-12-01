@@ -1461,42 +1461,42 @@ const TestReportForm = () => {
         </div>
       </div>
 
-      {/* Main Split Screen Area with Multi-Report Navigator */}
+      {/* Top Multi-Report Navigator Bar (Active whenever creating reports) */}
+      {!isEditing && (
+        <div className="hide-on-print" style={{ marginBottom: '1.25rem' }}>
+          <MultiReportNavigator
+            reports={sessionReports.map((r, i) => i === activeReportIndex ? {
+              ...r,
+              samplingLocation: formData.samplingLocation,
+              reportIssuedTo: formData.reportIssuedTo,
+              parametersList
+            } : r.formData ? {
+              ...r.formData,
+              _sessionReportId: r._sessionReportId,
+              parametersList: r.parametersList
+            } : r)}
+            activeReportIndex={activeReportIndex}
+            onSelectReport={handleSelectSessionReport}
+            onAddNewReport={handleAddNewSessionReport}
+            onDuplicateReport={handleDuplicateSessionReport}
+            onRemoveReport={handleRemoveSessionReport}
+            onOpenCustomerImport={() => setIsCustomerImportModalOpen(true)}
+            onSaveAll={handleSaveAllSessionReports}
+            onPrintAllCombined={handlePrintAllCombined}
+            onDownloadAllZip={handleDownloadSessionZip}
+            onPrintSingleReport={handlePrintSingleReport}
+            onDownloadSingleReport={handleDownloadSingleReport}
+            isBatchSaving={isBatchSaving}
+            validationErrors={sessionValidationErrors}
+          />
+        </div>
+      )}
+
+      {/* Main Split Screen Area */}
       <div className="premium-ui-form test-report-split-container hide-on-print" style={{ display: 'flex', gap: '1.25rem', alignItems: 'flex-start' }}>
 
-        {/* 1. Left Navigator Panel (Active whenever creating reports) */}
-        {!isEditing && (
-          <div style={{ flex: '0 0 240px', maxWidth: '240px', minWidth: '220px', position: 'sticky', top: '24px', zIndex: 10 }}>
-            <MultiReportNavigator
-              reports={sessionReports.map((r, i) => i === activeReportIndex ? {
-                ...r,
-                samplingLocation: formData.samplingLocation,
-                reportIssuedTo: formData.reportIssuedTo,
-                parametersList
-              } : r.formData ? {
-                ...r.formData,
-                _sessionReportId: r._sessionReportId,
-                parametersList: r.parametersList
-              } : r)}
-              activeReportIndex={activeReportIndex}
-              onSelectReport={handleSelectSessionReport}
-              onAddNewReport={handleAddNewSessionReport}
-              onDuplicateReport={handleDuplicateSessionReport}
-              onRemoveReport={handleRemoveSessionReport}
-              onOpenCustomerImport={() => setIsCustomerImportModalOpen(true)}
-              onSaveAll={handleSaveAllSessionReports}
-              onPrintAllCombined={handlePrintAllCombined}
-              onDownloadAllZip={handleDownloadSessionZip}
-              onPrintSingleReport={handlePrintSingleReport}
-              onDownloadSingleReport={handleDownloadSingleReport}
-              isBatchSaving={isBatchSaving}
-              validationErrors={sessionValidationErrors}
-            />
-          </div>
-        )}
-
         {/* Center Column: Form Inputs */}
-        <div style={{ flex: showLivePreview ? '1 1 48%' : '1 1 76%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.25rem', transition: 'all 0.3s' }}>
+        <div style={{ flex: showLivePreview ? '1 1 50%' : '1 1 100%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1.25rem', transition: 'all 0.3s' }}>
 
           {/* Unified Card 1: Import Existing Details (Test Request & Customer Options) */}
           <div
@@ -1560,92 +1560,7 @@ const TestReportForm = () => {
               )}
             </div>
 
-            {/* Segmented Control / Compact Tabs */}
-            <div
-              style={{
-                display: 'inline-flex',
-                background: '#f1f5f9',
-                padding: '4px',
-                borderRadius: '10px',
-                width: 'fit-content',
-                border: '1px solid #e2e8f0'
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setActiveImportTab('tr')}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  padding: '0.45rem 1rem',
-                  borderRadius: '7px',
-                  border: 'none',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'all 0.18s ease',
-                  background: activeImportTab === 'tr' ? '#ffffff' : 'transparent',
-                  color: activeImportTab === 'tr' ? '#1e3a8a' : '#64748b',
-                  boxShadow: activeImportTab === 'tr' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
-                }}
-              >
-                <FaClipboardList size={13} style={{ color: activeImportTab === 'tr' ? '#2563eb' : '#94a3b8' }} />
-                <span>Option 1: Test Request</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveImportTab('customer')}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  padding: '0.45rem 1rem',
-                  borderRadius: '7px',
-                  border: 'none',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'all 0.18s ease',
-                  background: activeImportTab === 'customer' ? '#ffffff' : 'transparent',
-                  color: activeImportTab === 'customer' ? '#047857' : '#64748b',
-                  boxShadow: activeImportTab === 'customer' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
-                }}
-              >
-                <FaUserTie size={13} style={{ color: activeImportTab === 'customer' ? '#047857' : '#94a3b8' }} />
-                <span>Option 2: Customer & Previous Report</span>
-              </button>
-            </div>
-
-            {/* TAB CONTENT 1: Import from Test Request */}
-            {activeImportTab === 'tr' && (
-              <div
-                style={{
-                  background: 'linear-gradient(135deg, #eff6ff 0%, #ffffff 100%)',
-                  borderRadius: '12px',
-                  padding: '1.25rem',
-                  border: '1px solid #bfdbfe'
-                }}
-              >
-                <p style={{ margin: '0 0 0.85rem 0', fontSize: '0.85rem', color: '#1e40af', fontWeight: 500 }}>
-                  Select an existing Test Request to auto-fill sample metadata, client details, and report numbers:
-                </p>
-                <SearchableSelect
-                  options={testRequests.map(tr => ({
-                    id: tr.id,
-                    label: `${tr.reportNumber ? `Report No: ${tr.reportNumber}` : `TR #${tr.id.slice(0, 8)}`} | ${tr.clientName || 'Client N/A'} (${tr.dateOfReceipt || 'Date N/A'})`
-                  }))}
-                  value={selectedTRId}
-                  onChange={(selectedVal) => handleTestRequestSelect(selectedVal)}
-                  placeholder="-- Select Test Request / Report No. --"
-                  searchPlaceholder="Search test request or report number..."
-                />
-              </div>
-            )}
-
-            {/* TAB CONTENT 2: Import from Customer & Previous Report */}
-            {activeImportTab === 'customer' && (
+            {/* Customer & Previous Report Import */}
               <div
                 style={{
                   background: 'linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%)',
@@ -1700,7 +1615,6 @@ const TestReportForm = () => {
                   <span>Browse Customers & Past Reports</span>
                 </button>
               </div>
-            )}
           </div>
 
           {/* Card 2: Report Metadata Information */}
@@ -1722,55 +1636,46 @@ const TestReportForm = () => {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Report No. / Reference No. (Auto-Fetched)</label>
+                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Report No. / Reference No.</label>
                 <input
                   type="text"
                   name="reportNumber"
                   value={formData.reportNumber}
                   onChange={handleChange}
-                  readOnly
-                  disabled
                   className="premium-input"
-                  style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b', fontWeight: 700 }}
+                  style={{ fontWeight: 700 }}
                 />
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Title (Auto-Fetched)</label>
+                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Title</label>
                 <input
                   type="text"
                   name="nameOfWork"
                   value={formData.nameOfWork}
                   onChange={handleChange}
-                  readOnly
-                  disabled
                   className="premium-input"
-                  style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
                 />
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', gridColumn: '1 / -1' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Report Issued To / Agency Name (Auto-Fetched)</label>
+                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Report Issued To / Agency Name</label>
                 <input
                   type="text"
                   name="reportIssuedTo"
                   value={formData.reportIssuedTo}
                   onChange={handleChange}
-                  readOnly
-                  disabled
                   className="premium-input"
-                  style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b', fontWeight: 700 }}
+                  style={{ fontWeight: 700 }}
                 />
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', gridColumn: '1 / -1' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Agency / Company Address (Auto-Fetched)</label>
+                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Agency / Company Address</label>
                 <textarea
                   name="agencyAddress"
                   value={formData.agencyAddress}
                   onChange={handleChange}
-                  readOnly
-                  disabled
                   className="premium-input"
                   rows={2}
                   style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
@@ -2094,6 +1999,51 @@ const TestReportForm = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                 <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Authorized Signatory Name(s)</label>
                 <input type="text" name="authorizedSignatory" value={formData.authorizedSignatory} onChange={handleChange} className="premium-input" />
+              </div>
+            </div>
+
+            {/* Quality Manager & Technical Manager Selection */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem', marginTop: '1rem', padding: '1rem', background: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', fontWeight: 600, color: '#0f172a', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(formData.showQualityManager)}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, showQualityManager: e.target.checked }))}
+                  />
+                  <span>Show Quality Manager</span>
+                </label>
+                {formData.showQualityManager && (
+                  <input
+                    type="text"
+                    name="qualityManagerName"
+                    placeholder="Quality Manager Name (e.g. Mr. Parvin Raiyani)"
+                    value={formData.qualityManagerName || ''}
+                    onChange={handleChange}
+                    className="premium-input"
+                  />
+                )}
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', fontWeight: 600, color: '#0f172a', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(formData.showTechnicalManager)}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, showTechnicalManager: e.target.checked }))}
+                  />
+                  <span>Show Technical Manager</span>
+                </label>
+                {formData.showTechnicalManager && (
+                  <input
+                    type="text"
+                    name="technicalManagerName"
+                    placeholder="Technical Manager Name (e.g. Mr. Ankit Rathod)"
+                    value={formData.technicalManagerName || ''}
+                    onChange={handleChange}
+                    className="premium-input"
+                  />
+                )}
               </div>
             </div>
 
