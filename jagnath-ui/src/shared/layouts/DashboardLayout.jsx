@@ -30,6 +30,7 @@ const DashboardLayout = ({ children }) => {
   };
 
   const activeTab = getActiveTabFromPath(location.pathname);
+  const hideSidebarForTechnical = location.pathname.startsWith('/nabl-technical');
   
   // Responsive sidebar open state: closed by default on mobile/tablets
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth > 991);
@@ -336,7 +337,7 @@ const DashboardLayout = ({ children }) => {
       `}</style>
 
       {/* Sidebar navigation */}
-      {isSuperAdmin ? (
+      {!hideSidebarForTechnical && (isSuperAdmin ? (
         <SuperAdminSidebar
           activeTab={activeTab}
           onTabChange={handleTabChange}
@@ -351,21 +352,23 @@ const DashboardLayout = ({ children }) => {
           isOpen={isSidebarOpen}
           onCloseMobile={handleCloseMobile}
         />
-      )}
+      ))}
 
       {/* Main Content Area on Right */}
       <div className="dashboard-main-area">
         {/* Top Header Bar */}
         <header className="app-top-header">
           <div className="header-left-group">
-            <button
-              className="sidebar-toggle-trigger"
-              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              title="Toggle Sidebar"
-              aria-label="Toggle Sidebar Navigation"
-            >
-              <FaBars />
-            </button>
+            {!hideSidebarForTechnical && (
+              <button
+                className="sidebar-toggle-trigger"
+                onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                title="Toggle Sidebar"
+                aria-label="Toggle Sidebar Navigation"
+              >
+                <FaBars />
+              </button>
+            )}
           </div>
 
           <div className="header-right-group">

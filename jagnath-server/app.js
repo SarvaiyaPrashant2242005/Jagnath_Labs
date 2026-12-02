@@ -14,6 +14,7 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
+const { stripDownloadHeadersMiddleware } = require("./src/utils/stripFileMetadata");
 const morgan = require("morgan");
 
 const path = require("path");
@@ -60,6 +61,7 @@ app.use(helmet({
 
 // Parses cookie headers and populates req.cookies with an object keyed by the cookie names
 app.use(cookieParser());
+app.use(stripDownloadHeadersMiddleware);
 
 // Define destination path for the HTTP request log file
 const logFilePath = path.join(__dirname, "logs/request.txt");

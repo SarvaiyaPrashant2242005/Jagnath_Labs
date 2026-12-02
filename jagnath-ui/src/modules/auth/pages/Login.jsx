@@ -20,6 +20,7 @@ const Login = ({ onLoginSuccess, onNavigate }) => {
 
   // Login Type Selection Modal State
   const [showTypeModal, setShowTypeModal] = useState(false);
+  const [nablSubStep, setNablSubStep] = useState(false);
   const [authenticatedUserData, setAuthenticatedUserData] = useState(null);
   const [selectedType, setSelectedType] = useState(null);
   const [underDevModal, setUnderDevModal] = useState({ open: false, title: '' });
@@ -200,7 +201,12 @@ const Login = ({ onLoginSuccess, onNavigate }) => {
     }
 
     setTimeout(() => {
-      if (onLoginSuccess) {
+      if (typeKey === 'nabl_technical') {
+        if (onLoginSuccess) {
+          onLoginSuccess(authenticatedUserData, typeKey);
+        }
+        window.location.hash = '#/nabl-technical';
+      } else if (onLoginSuccess) {
         onLoginSuccess(authenticatedUserData, typeKey);
       } else {
         window.location.hash = '#/dashboard';
@@ -699,62 +705,107 @@ const Login = ({ onLoginSuccess, onNavigate }) => {
               </button>
 
               {/* Option 2: NABL */}
-              <button
-                type="button"
-                onClick={() => handleSelectLoginType('nabl')}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '1.15rem',
-                  padding: '1.15rem 1.3rem',
-                  borderRadius: '14px',
-                  border: selectedType === 'nabl' ? '2px solid #0d9488' : '1px solid #e2e8f0',
-                  background: selectedType === 'nabl' ? '#f0fdfa' : '#ffffff',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  transition: 'all 0.18s ease',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
-                }}
-                onMouseEnter={(e) => {
-                  if (selectedType !== 'nabl') {
-                    e.currentTarget.style.borderColor = '#99f6e4';
-                    e.currentTarget.style.background = '#f0fdfa';
-                    e.currentTarget.style.transform = 'translateY(-1px)';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (selectedType !== 'nabl') {
-                    e.currentTarget.style.borderColor = '#e2e8f0';
-                    e.currentTarget.style.background = '#ffffff';
-                    e.currentTarget.style.transform = 'translateY(0)';
-                  }
-                }}
-              >
-                <div
+              {!nablSubStep ? (
+                <button
+                  type="button"
+                  onClick={() => setNablSubStep(true)}
                   style={{
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '11px',
-                    background: '#f0fdfa',
-                    color: '#0d9488',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0
+                    gap: '1.15rem',
+                    padding: '1.15rem 1.3rem',
+                    borderRadius: '14px',
+                    border: selectedType === 'nabl' ? '2px solid #0d9488' : '1px solid #e2e8f0',
+                    background: selectedType === 'nabl' ? '#f0fdfa' : '#ffffff',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    transition: 'all 0.18s ease',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (selectedType !== 'nabl') {
+                      e.currentTarget.style.borderColor = '#99f6e4';
+                      e.currentTarget.style.background = '#f0fdfa';
+                      e.currentTarget.style.transform = 'translateY(-1px)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (selectedType !== 'nabl') {
+                      e.currentTarget.style.borderColor = '#e2e8f0';
+                      e.currentTarget.style.background = '#ffffff';
+                      e.currentTarget.style.transform = 'translateY(0)';
+                    }
                   }}
                 >
-                  <FaAward size={20} />
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a' }}>NABL</span>
+                  <div
+                    style={{
+                      width: '44px',
+                      height: '44px',
+                      borderRadius: '11px',
+                      background: '#f0fdfa',
+                      color: '#0d9488',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0
+                    }}
+                  >
+                    <FaAward size={20} />
                   </div>
-                  <span style={{ fontSize: '0.825rem', color: '#64748b', display: 'block', marginTop: '0.2rem' }}>
-                    For NABL-related users and accredited operations.
-                  </span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a' }}>NABL</span>
+                    </div>
+                    <span style={{ fontSize: '0.825rem', color: '#64748b', display: 'block', marginTop: '0.2rem' }}>
+                      For NABL-related users and accredited operations.
+                    </span>
+                  </div>
+                  <FaChevronRight style={{ color: '#94a3b8', fontSize: '0.85rem', flexShrink: 0 }} />
+                </button>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', padding: '0.75rem', background: '#f0fdfa', borderRadius: '14px', border: '1px solid #99f6e4' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0f766e' }}>Select NABL Department</span>
+                    <button
+                      type="button"
+                      onClick={() => setNablSubStep(false)}
+                      style={{ background: 'none', border: 'none', color: '#0d9488', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}
+                    >
+                      ← Back
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectLoginType('nabl_quality')}
+                    style={{
+                      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                      padding: '0.9rem 1.15rem', borderRadius: '10px', border: '1px solid #ccfbf1',
+                      background: '#ffffff', cursor: 'pointer', textAlign: 'left'
+                    }}
+                  >
+                    <div>
+                      <span style={{ fontSize: '0.98rem', fontWeight: 700, color: '#0f172a', display: 'block' }}>1. Quality</span>
+                      <span style={{ fontSize: '0.78rem', color: '#64748b' }}>NABL Quality Management &amp; Assurance</span>
+                    </div>
+                    <FaChevronRight style={{ color: '#94a3b8', fontSize: '0.85rem' }} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectLoginType('nabl_technical')}
+                    style={{
+                      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                      padding: '0.9rem 1.15rem', borderRadius: '10px', border: '1px solid #ccfbf1',
+                      background: '#ffffff', cursor: 'pointer', textAlign: 'left'
+                    }}
+                  >
+                    <div>
+                      <span style={{ fontSize: '0.98rem', fontWeight: 700, color: '#0f172a', display: 'block' }}>2. Technical</span>
+                      <span style={{ fontSize: '0.78rem', color: '#64748b' }}>NABL Technical Testing &amp; Operations</span>
+                    </div>
+                    <FaChevronRight style={{ color: '#94a3b8', fontSize: '0.85rem' }} />
+                  </button>
                 </div>
-                <FaChevronRight style={{ color: '#94a3b8', fontSize: '0.85rem', flexShrink: 0 }} />
-              </button>
+              )}
 
               {/* Option 3: NON NABL */}
               <button

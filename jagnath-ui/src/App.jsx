@@ -32,6 +32,9 @@ import ProvisionalQuotationForm from './modules/Forms/ProvisionalQuotation/pages
 import ProvisionalQuotationPreview from './modules/Forms/ProvisionalQuotation/pages/ProvisionalQuotationPreview';
 import ProvisionalQuotationPrint from './modules/Forms/ProvisionalQuotation/pages/ProvisionalQuotationPrint';
 import Invoices from './modules/dashboard/pages/Invoices';
+import NablTechnicalRecords from './modules/dashboard/pages/NablTechnicalRecords';
+import EnvironmentRecord from './modules/dashboard/pages/EnvironmentRecord';
+import HousekeepingRecord from './modules/dashboard/pages/HousekeepingRecord';
 import { getStoredUser } from './modules/auth/services/authService';
 import './assets/styles/index.css';
 
@@ -223,6 +226,9 @@ function App() {
         <Route path="/test-reports/print/:id" element={<ProtectedPrintRoute><TestReportPrint /></ProtectedPrintRoute>} />
         <Route path="/reports" element={<ProtectedRoute><PlaceholderPage title="Reports Directory" /></ProtectedRoute>} />
         <Route path="/invoices" element={<ProtectedRoute><Invoices /></ProtectedRoute>} />
+        <Route path="/nabl-technical" element={<ProtectedRoute><NablTechnicalRecords /></ProtectedRoute>} />
+        <Route path="/nabl-technical/environment-record" element={<ProtectedRoute><EnvironmentRecord /></ProtectedRoute>} />
+        <Route path="/nabl-technical/housekeeping" element={<ProtectedRoute><HousekeepingRecord /></ProtectedRoute>} />
         <Route path="/dispatch" element={<ProtectedRoute><PlaceholderPage title="Dispatch Directory" /></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><PlaceholderPage title="Settings Directory" /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />

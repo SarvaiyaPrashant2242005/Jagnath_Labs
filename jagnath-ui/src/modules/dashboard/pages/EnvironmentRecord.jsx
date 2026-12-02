@@ -1,0 +1,326 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FaArrowLeft, FaSave, FaPrint, FaDownload, FaEye, FaEdit, FaUndo } from 'react-icons/fa';
+
+const STORAGE_KEY = 'jlt_environment_record_6_3_f_01';
+
+const createEmptyRows = () =>
+  Array.from({ length: 31 }, (_, i) => ({
+    day: i + 1,
+    temp1030: '',
+    temp530: '',
+    hum1030: '',
+    hum530: '',
+    signature: ''
+  }));
+
+const EnvironmentRecord = () => {
+  const navigate = useNavigate();
+  const [month, setMonth] = useState('');
+  const [rows, setRows] = useState(createEmptyRows);
+  const [isPreview, setIsPreview] = useState(false);
+  const [savedNotice, setSavedNotice] = useState('');
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.month !== undefined) setMonth(parsed.month);
+        if (Array.isArray(parsed.rows) && parsed.rows.length === 31) setRows(parsed.rows);
+      }
+    } catch {
+      // ignore storage read error
+    }
+  }, []);
+
+  const handleCellChange = (index, field, value) => {
+    setRows((prev) =>
+      prev.map((row, i) => (i === index ? { ...row, [field]: value } : row))
+    );
+  };
+
+  const handleSave = () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ month, rows }));
+    setSavedNotice('Environment Record saved successfully.');
+    setTimeout(() => setSavedNotice(''), 2500);
+  };
+
+  const handleReset = () => {
+    if (window.confirm('Clear all 31 rows and Month?')) {
+      setMonth('');
+      setRows(createEmptyRows());
+      localStorage.removeItem(STORAGE_KEY);
+    }
+  };
+
+  const handlePrintOrPdf = (isPdf = false) => {
+    const prevTitle = document.title;
+    if (isPdf) {
+      const cleanMonth = (month || 'Month').trim().replace(/\s+/g, '_');
+      const year = new Date().getFullYear();
+      document.title = `Environmental_Record_${cleanMonth}_${year}`;
+    }
+    window.print();
+    if (isPdf) {
+      setTimeout(() => {
+        document.title = prevTitle;
+      }, 500);
+    }
+  };
+
+  return (
+    <div style={{ padding: '1rem', backgroundColor: '#f1f5f9', minHeight: '100vh' }}>
+      <style>{`
+        @media print {
+          @page { size: A4 portrait; margin: 0; }
+          body * { visibility: hidden; }
+          .env-record-sheet, .env-record-sheet * { visibility: visible; }
+          .env-record-sheet {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 210mm !important;
+            min-height: 288mm !important;
+            margin: 0 !important;
+            box-shadow: none !important;
+          }
+          .no-print { display: none !important; }
+        }
+      `}</style>
+
+      {/* Action Toolbar */}
+      <div
+        className="no-print"
+        style={{
+          maxWidth: '210mm',
+          margin: '0 auto 1rem auto',
+          background: '#ffffff',
+          padding: '0.75rem 1rem',
+          borderRadius: '10px',
+          border: '1px solid #e2e8f0',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '0.5rem'
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => navigate('/nabl-technical')}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', color: '#334155' }}
+        >
+          <FaArrowLeft size={12} /> Back
+        </button>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+          {savedNotice && <span style={{ fontSize: '0.8rem', color: '#059669', fontWeight: 600 }}>{savedNotice}</span>}
+          <button
+            type="button"
+            onClick={() => setIsPreview(!isPreview)}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem' }}
+          >
+            {isPreview ? <FaEdit size={12} /> : <FaEye size={12} />}
+            <span>{isPreview ? 'Edit Mode' : 'Preview'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#2563eb', color: '#ffffff', border: 'none', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem' }}
+          >
+            <FaSave size={12} /> Save
+          </button>
+          <button
+            type="button"
+            onClick={handleReset}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem' }}
+          >
+            <FaUndo size={12} /> Reset
+          </button>
+          <button
+            type="button"
+            onClick={() => handlePrintOrPdf(true)}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#059669', color: '#ffffff', border: 'none', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem' }}
+          >
+            <FaDownload size={12} /> Download PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => handlePrintOrPdf(false)}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#0f172a', color: '#ffffff', border: 'none', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem' }}
+          >
+            <FaPrint size={12} /> Print
+          </button>
+        </div>
+      </div>
+
+      {/* Official A4 Document Sheet (6.3 F-01) */}
+      <div
+        className="env-record-sheet"
+        style={{
+          width: '210mm',
+          minHeight: '288mm',
+          margin: '0 auto',
+          padding: '8mm 12mm',
+          boxSizing: 'border-box',
+          backgroundColor: '#ffffff',
+          fontFamily: '"Times New Roman", Times, serif',
+          color: '#000000',
+          boxShadow: '0 8px 24px rgba(15, 23, 42, 0.1)',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between'
+        }}
+      >
+        <div>
+          {/* 1. Header Table */}
+          <table style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid #555555', tableLayout: 'fixed' }}>
+            <tbody>
+              <tr>
+                <td rowSpan={5} style={{ width: '42%', border: '1px solid #555555', padding: '4px 8px', textAlign: 'center', verticalAlign: 'middle' }}>
+                  <img src="/Images/Navbar_Logo.png" alt="Jagnath Lab Technologies" style={{ maxHeight: '54px', maxWidth: '100%', objectFit: 'contain' }} />
+                </td>
+                <td rowSpan={5} style={{ width: '22%', border: '1px solid #555555', textAlign: 'center', fontWeight: 'bold', fontSize: '1rem' }}>
+                  FORMATS
+                </td>
+                <td style={{ width: '18%', border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>Amendment No.</td>
+                <td style={{ width: '18%', border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>00</td>
+              </tr>
+              <tr>
+                <td style={{ border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>Amendment Date</td>
+                <td style={{ border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>--</td>
+              </tr>
+              <tr>
+                <td style={{ border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>Issue No.</td>
+                <td style={{ border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>01</td>
+              </tr>
+              <tr>
+                <td style={{ border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>Issue Date</td>
+                <td style={{ border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>01/09/2018</td>
+              </tr>
+              <tr>
+                <td style={{ border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>Format No.</td>
+                <td style={{ border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>6.3 F-01</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style={{ borderTop: '1px solid #555555', marginTop: '10px', marginBottom: '8px' }} />
+
+          {/* 2. Main Document Title */}
+          <div style={{ borderTop: '1px solid #555555', borderBottom: '1px solid #555555', textAlign: 'center', padding: '2px 0', marginBottom: '10px' }}>
+            <span style={{ fontWeight: 'bold', textDecoration: 'underline', fontSize: '1rem', letterSpacing: '0.3px' }}>
+              ENVIRONMENT RECORD
+            </span>
+          </div>
+
+          {/* 3. Acceptable Condition & Month */}
+          <div style={{ fontSize: '0.78rem', fontWeight: 'bold', lineHeight: 1.45, marginBottom: '6px', borderBottom: '1px solid #555555', paddingBottom: '4px' }}>
+            <div>Acceptable Condition &nbsp;&nbsp;&nbsp;&nbsp;:</div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>Temperature &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: &nbsp; 25 °C ± 2° C</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minWidth: '190px' }}>
+                <span>Month &nbsp;&nbsp;&nbsp;&nbsp;:</span>
+                {isPreview ? (
+                  <span style={{ fontWeight: 'normal' }}>{month}</span>
+                ) : (
+                  <input
+                    type="text"
+                    value={month}
+                    onChange={(e) => setMonth(e.target.value)}
+                    placeholder="e.g. December 2026"
+                    style={{ border: 'none', borderBottom: '1px dashed #94a3b8', fontFamily: 'inherit', fontSize: '0.78rem', width: '120px', outline: 'none', background: 'transparent' }}
+                  />
+                )}
+              </span>
+            </div>
+            <div>Humidity &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: &nbsp; 45 ±25 %</div>
+          </div>
+
+          {/* 4. 31-Row Environmental Record Table */}
+          <table style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid #555555', tableLayout: 'fixed', fontSize: '0.72rem' }}>
+            <colgroup>
+              <col style={{ width: '13%' }} />
+              <col style={{ width: '16.5%' }} />
+              <col style={{ width: '16.5%' }} />
+              <col style={{ width: '16.5%' }} />
+              <col style={{ width: '16.5%' }} />
+              <col style={{ width: '21%' }} />
+            </colgroup>
+            <thead>
+              <tr style={{ backgroundColor: '#e2e8f0', fontWeight: 'bold', textAlign: 'center' }}>
+                <th rowSpan={2} style={{ border: '1px solid #555555', padding: '3px 2px', fontSize: '0.88rem' }}>Date</th>
+                <th colSpan={2} style={{ border: '1px solid #555555', padding: '2px', fontSize: '0.78rem' }}>Temperature (°C)</th>
+                <th colSpan={2} style={{ border: '1px solid #555555', padding: '2px', fontSize: '0.78rem' }}>Humidity (%)</th>
+                <th rowSpan={2} style={{ border: '1px solid #555555', padding: '3px 2px', fontSize: '0.88rem' }}>Signature</th>
+              </tr>
+              <tr style={{ backgroundColor: '#e2e8f0', fontWeight: 'bold', textAlign: 'center', fontSize: '0.78rem' }}>
+                <th style={{ border: '1px solid #555555', padding: '2px' }}>10 :30</th>
+                <th style={{ border: '1px solid #555555', padding: '2px' }}>5 :30</th>
+                <th style={{ border: '1px solid #555555', padding: '2px' }}>10 :30</th>
+                <th style={{ border: '1px solid #555555', padding: '2px' }}>5 :30</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, idx) => (
+                <tr key={row.day} style={{ height: '19px' }}>
+                  <td style={{ border: '1px solid #555555', textAlign: 'center', padding: '1px 2px' }}>{row.day}.</td>
+                  {['temp1030', 'temp530', 'hum1030', 'hum530', 'signature'].map((field) => (
+                    <td key={field} style={{ border: '1px solid #555555', padding: '0 3px', textAlign: 'center' }}>
+                      {isPreview ? (
+                        <span>{row[field]}</span>
+                      ) : (
+                        <input
+                          type="text"
+                          value={row[field]}
+                          onChange={(e) => handleCellChange(idx, field, e.target.value)}
+                          style={{
+                            width: '100%',
+                            border: 'none',
+                            outline: 'none',
+                            textAlign: 'center',
+                            fontFamily: 'inherit',
+                            fontSize: '0.72rem',
+                            background: 'transparent',
+                            padding: '1px 0'
+                          }}
+                        />
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* 5. Footer Section */}
+        <div style={{ marginTop: '14px' }}>
+          <div style={{ borderTop: '1px solid #555555', marginBottom: '6px' }} />
+          <table style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid #555555', fontSize: '0.68rem', tableLayout: 'fixed' }}>
+            <tbody>
+              <tr>
+                <td colSpan={2} style={{ border: '1px solid #555555', padding: '1.5px 5px', width: '71%' }}>Doc No: JLT/ 6.3 F-01</td>
+                <td style={{ border: '1px solid #555555', padding: '1.5px 5px', width: '29%' }}>Page 1 of 1</td>
+              </tr>
+              <tr>
+                <td style={{ border: '1px solid #555555', padding: '1.5px 5px', width: '31%' }}>Format No. 6.3 F-01</td>
+                <td colSpan={2} style={{ border: '1px solid #555555', padding: '1.5px 5px' }}>Format: Environment Record</td>
+              </tr>
+              <tr>
+                <td style={{ border: '1px solid #555555', padding: '1.5px 5px', width: '31%' }}>Prepared By: TM</td>
+                <td style={{ border: '1px solid #555555', padding: '1.5px 5px', width: '31%' }}>Approved By: QM</td>
+                <td style={{ border: '1px solid #555555', padding: '1.5px 5px', width: '38%' }}>Issue By/Reviewed By: TM</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export { EnvironmentRecord };
+export default EnvironmentRecord;
+
