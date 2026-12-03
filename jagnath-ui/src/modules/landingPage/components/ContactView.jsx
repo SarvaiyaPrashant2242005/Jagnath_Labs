@@ -182,7 +182,7 @@ export default function ContactView() {
                   <div>
                     <div className="jlt-contact-label">Working Hours</div>
                     <div className="jlt-contact-val">
-                      Monday – Saturday: 9:00 AM – 7:00 PM<br />
+                      Monday – Saturday: 9:30 AM – 7:30 PM<br />
                       <span style={{ color: '#94a3b8' }}>Sunday: Closed</span>
                     </div>
                   </div>
@@ -322,7 +322,7 @@ export default function ContactView() {
         </div>
       </section>
 
-      {/* Location Banner */}
+      {/* Location Banner (commented out for now)
       <section style={{ background: '#f1f5f9', borderTop: '1px solid #e2e8f0', padding: '3.5rem 1.5rem', textAlign: 'center' }}>
         <div style={{ maxWidth: '600px', margin: '0 auto' }}>
           <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#eaf7e4', color: '#66b834', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.75rem' }}>
@@ -341,6 +341,7 @@ export default function ContactView() {
           </a>
         </div>
       </section>
+      */}
     </div>
   );
 }

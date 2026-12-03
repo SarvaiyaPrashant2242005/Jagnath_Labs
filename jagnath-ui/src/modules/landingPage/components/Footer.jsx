@@ -156,7 +156,7 @@ export default function Footer({ onNavigateTab }) {
               <div className="jlt-footer-contact-row">
                 <Clock size={18} />
                 <span>
-                  Mon–Sat: 9:00 AM – 7:00 PM<br />
+                  Mon–Sat: 9:30 AM – 7:30 PM<br />
                   <span style={{ color: '#64748b' }}>Sunday: Closed</span>
                 </span>
               </div>

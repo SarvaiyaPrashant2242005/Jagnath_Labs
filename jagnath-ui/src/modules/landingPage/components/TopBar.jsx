@@ -20,7 +20,7 @@ export const TopBar = () => {
           <div className="jlt-topbar-right">
             <div className="jlt-topbar-item">
               <Clock size={14} />
-              <span>Mon–Sat: 9:00 AM – 7:00 PM | Sun: Closed</span>
+              <span>Mon–Sat: 9:30 AM – 7:30 PM | Sun: Closed</span>
             </div>
           </div>
         </div>
