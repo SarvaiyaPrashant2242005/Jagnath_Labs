@@ -34,7 +34,7 @@ const MODULES = [
     key: 'nabl_quality',
     label: 'NABL – Quality',
     description: 'NABL Quality Management & Assurance',
-    route: '/dashboard',
+    route: '/nabl-quality',
     icon: <FaAward size={14} />,
     color: '#2563eb',
     bg: '#eff6ff'

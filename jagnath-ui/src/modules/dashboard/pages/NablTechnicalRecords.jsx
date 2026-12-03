@@ -1,28 +1,33 @@
 import React, { useState, useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { FaClipboardCheck, FaPlus, FaSearch, FaEye, FaEdit, FaDownload, FaPrint, FaTrash, FaChevronRight, FaArrowLeft } from 'react-icons/fa';
-import { NABL_CATEGORIES, getSavedRecords, deleteFormRecord } from '../services/nablRegistry';
+import { NABL_CATEGORIES, NABL_QUALITY_CATEGORIES, getSavedRecords, deleteFormRecord } from '../services/nablRegistry';
 
 const NablTechnicalRecords = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const isQuality = location.pathname.startsWith('/nabl-quality');
+  const basePath = isQuality ? '/nabl-quality' : '/nabl-technical';
+  const sectionLabel = isQuality ? 'NABL / Quality' : 'NABL / Technical';
+  const categories = isQuality ? NABL_QUALITY_CATEGORIES : NABL_CATEGORIES;
   const { categoryId, formKey } = useParams();
   const [searchTerm, setSearchTerm] = useState('');
   const [sortOrder, setSortOrder] = useState('newest');
   const [refreshTick, setRefreshTick] = useState(0);
 
   const selectedCategory = useMemo(
-    () => NABL_CATEGORIES.find((c) => c.id === categoryId) || null,
-    [categoryId]
+    () => categories.find((c) => c.id === categoryId) || null,
+    [categories, categoryId]
   );
 
   const selectedForm = useMemo(() => {
     if (!formKey) return null;
-    for (const cat of NABL_CATEGORIES) {
+    for (const cat of categories) {
       const found = cat.forms.find((f) => f.key === formKey);
       if (found) return { ...found, category: cat };
     }
     return null;
-  }, [formKey]);
+  }, [categories, formKey]);
 
   const savedRecords = useMemo(() => {
     if (!selectedForm) return [];
@@ -192,7 +197,7 @@ const NablTechnicalRecords = () => {
           {selectedCategory.forms.map((rec) => (
             <div
               key={rec.key}
-              onClick={() => navigate(`/nabl-technical/form/${rec.key}`)}
+              onClick={() => navigate(`${basePath}/form/${rec.key}`)}
               style={{
                 background: '#ffffff',
                 borderRadius: '16px',
@@ -271,10 +276,10 @@ const NablTechnicalRecords = () => {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem' }}>
-        {NABL_CATEGORIES.map((cat) => (
+        {categories.map((cat) => (
           <div
             key={cat.id}
-            onClick={() => navigate(`/nabl-technical/category/${cat.id}`)}
+            onClick={() => navigate(`${basePath}/category/${cat.id}`)}
             style={{
               background: '#ffffff',
               borderRadius: '16px',

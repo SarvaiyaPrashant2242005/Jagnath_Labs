@@ -73,11 +73,48 @@ export const NABL_CATEGORIES = [
     color: '#0284c7',
     bg: '#e0f2fe',
     border: '#bae6fd',
-    forms: []
+    forms: [
+      {
+        key: 'equip_list',
+        title: 'List of Equipment',
+        formatNo: '6.4 F - 01',
+        docNo: 'JLT/ 6.4 F-01',
+        route: '/nabl-technical/list-of-equipment',
+        description: 'Master register of laboratory instruments, calibration certificates, and validity.',
+        color: '#0284c7',
+        bg: '#e0f2fe',
+        border: '#bae6fd'
+      }
+    ]
   }
 ];
 
 const RECORDS_PREFIX = 'jlt_nabl_records_';
+
+export const NABL_QUALITY_CATEGORIES = [
+  {
+    id: '4.1',
+    formatNo: '4.1',
+    title: 'Impartiality',
+    description: 'ISO/IEC 17025:2017 Clause 4.1 Impartiality & Risk Assessment',
+    color: '#2563eb',
+    bg: '#eff6ff',
+    border: '#bfdbfe',
+    forms: [
+      {
+        key: 'risk_impartiality',
+        title: 'Risk Assessment for Impartiality',
+        formatNo: '4.1 F - 01',
+        docNo: 'JLT/ 4.1 F-01',
+        route: '/nabl-quality/risk-assessment-impartiality',
+        description: 'Risk assessment register for impartiality threats, likelihood, impact, and control measures.',
+        color: '#2563eb',
+        bg: '#eff6ff',
+        border: '#bfdbfe'
+      }
+    ]
+  }
+];
 
 export const getSavedRecords = (formKey) => {
   try {

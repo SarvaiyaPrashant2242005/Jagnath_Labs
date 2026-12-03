@@ -38,6 +38,8 @@ import HousekeepingRecord from './modules/dashboard/pages/HousekeepingRecord';
 import FireFightingRecord from './modules/dashboard/pages/FireFightingRecord';
 import FirstAidRecord from './modules/dashboard/pages/FirstAidRecord';
 import AccidentalReport from './modules/dashboard/pages/AccidentalReport';
+import ListOfEquipment from './modules/dashboard/pages/ListOfEquipment';
+import RiskAssessmentImpartiality from './modules/dashboard/pages/RiskAssessmentImpartiality';
 import { getStoredUser } from './modules/auth/services/authService';
 import './assets/styles/index.css';
 
@@ -237,6 +239,11 @@ function App() {
         <Route path="/nabl-technical/fire-fighting" element={<ProtectedRoute><FireFightingRecord /></ProtectedRoute>} />
         <Route path="/nabl-technical/first-aid" element={<ProtectedRoute><FirstAidRecord /></ProtectedRoute>} />
         <Route path="/nabl-technical/accidental-report" element={<ProtectedRoute><AccidentalReport /></ProtectedRoute>} />
+        <Route path="/nabl-technical/list-of-equipment" element={<ProtectedRoute><ListOfEquipment /></ProtectedRoute>} />
+        <Route path="/nabl-quality" element={<ProtectedRoute><NablTechnicalRecords /></ProtectedRoute>} />
+        <Route path="/nabl-quality/category/:categoryId" element={<ProtectedRoute><NablTechnicalRecords /></ProtectedRoute>} />
+        <Route path="/nabl-quality/form/:formKey" element={<ProtectedRoute><NablTechnicalRecords /></ProtectedRoute>} />
+        <Route path="/nabl-quality/risk-assessment-impartiality" element={<ProtectedRoute><RiskAssessmentImpartiality /></ProtectedRoute>} />
         <Route path="/dispatch" element={<ProtectedRoute><PlaceholderPage title="Dispatch Directory" /></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><PlaceholderPage title="Settings Directory" /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
