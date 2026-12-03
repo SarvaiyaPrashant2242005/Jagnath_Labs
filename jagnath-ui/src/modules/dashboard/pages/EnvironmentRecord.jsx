@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FaArrowLeft, FaSave, FaPrint, FaDownload, FaEye, FaEdit, FaUndo } from 'react-icons/fa';
+import AutoWrapCell from '../components/AutoWrapCell';
+import { getSavedRecords, saveFormRecord } from '../services/nablRegistry';
 
 const STORAGE_KEY = 'jlt_environment_record_6_3_f_01';
 
@@ -16,23 +18,24 @@ const createEmptyRows = () =>
 
 const EnvironmentRecord = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [recordId, setRecordId] = useState(() => searchParams.get('id') || null);
   const [month, setMonth] = useState('');
   const [rows, setRows] = useState(createEmptyRows);
-  const [isPreview, setIsPreview] = useState(false);
+  const [isPreview, setIsPreview] = useState(() => searchParams.get('mode') === 'preview');
   const [savedNotice, setSavedNotice] = useState('');
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed.month !== undefined) setMonth(parsed.month);
-        if (Array.isArray(parsed.rows) && parsed.rows.length === 31) setRows(parsed.rows);
+    const idParam = searchParams.get('id');
+    if (idParam) {
+      const found = getSavedRecords('env').find((r) => r.id === idParam);
+      if (found) {
+        setRecordId(found.id);
+        if (found.month !== undefined) setMonth(found.month);
+        if (Array.isArray(found.rows) && found.rows.length === 31) setRows(found.rows);
       }
-    } catch {
-      // ignore storage read error
     }
-  }, []);
+  }, [searchParams]);
 
   const handleCellChange = (index, field, value) => {
     setRows((prev) =>
@@ -41,9 +44,15 @@ const EnvironmentRecord = () => {
   };
 
   const handleSave = () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ month, rows }));
-    setSavedNotice('Environment Record saved successfully.');
-    setTimeout(() => setSavedNotice(''), 2500);
+    const savedId = saveFormRecord('env', {
+      id: recordId,
+      title: month ? `Environment Record — ${month}` : `Environment Record (${new Date().toLocaleDateString()})`,
+      month,
+      rows
+    });
+    setRecordId(savedId);
+    setSavedNotice('Environment Record saved successfully!');
+    setTimeout(() => setSavedNotice(''), 3000);
   };
 
   const handleReset = () => {
@@ -108,14 +117,30 @@ const EnvironmentRecord = () => {
       >
         <button
           type="button"
-          onClick={() => navigate('/nabl-technical')}
+          onClick={() => navigate('/nabl-technical/form/env')}
           style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', color: '#334155' }}
         >
           <FaArrowLeft size={12} /> Back
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-          {savedNotice && <span style={{ fontSize: '0.8rem', color: '#059669', fontWeight: 600 }}>{savedNotice}</span>}
+          {savedNotice && (
+            <div style={{
+              position: 'fixed',
+              top: '20px',
+              right: '24px',
+              zIndex: 9999,
+              background: '#059669',
+              color: '#ffffff',
+              padding: '0.75rem 1.25rem',
+              borderRadius: '10px',
+              boxShadow: '0 10px 25px rgba(5, 150, 105, 0.35)',
+              fontWeight: 700,
+              fontSize: '0.88rem'
+            }}>
+              ✓ {savedNotice}
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setIsPreview(!isPreview)}
@@ -268,25 +293,12 @@ const EnvironmentRecord = () => {
                   <td style={{ border: '1px solid #555555', textAlign: 'center', padding: '1px 2px' }}>{row.day}.</td>
                   {['temp1030', 'temp530', 'hum1030', 'hum530', 'signature'].map((field) => (
                     <td key={field} style={{ border: '1px solid #555555', padding: '0 3px', textAlign: 'center' }}>
-                      {isPreview ? (
-                        <span>{row[field]}</span>
-                      ) : (
-                        <input
-                          type="text"
-                          value={row[field]}
-                          onChange={(e) => handleCellChange(idx, field, e.target.value)}
-                          style={{
-                            width: '100%',
-                            border: 'none',
-                            outline: 'none',
-                            textAlign: 'center',
-                            fontFamily: 'inherit',
-                            fontSize: '0.72rem',
-                            background: 'transparent',
-                            padding: '1px 0'
-                          }}
-                        />
-                      )}
+                      <AutoWrapCell
+                        value={row[field]}
+                        isPreview={isPreview}
+                        fontSize="0.72rem"
+                        onChange={(val) => handleCellChange(idx, field, val)}
+                      />
                     </td>
                   ))}
                 </tr>

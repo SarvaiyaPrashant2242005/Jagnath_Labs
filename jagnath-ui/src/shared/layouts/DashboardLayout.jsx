@@ -7,6 +7,7 @@ import { logoutUser, getStoredUser } from '../../modules/auth/services/authServi
 import { apiService } from '../services/apiService';
 import { COMPANY_ENDPOINTS } from '../services/apiEndpoints';
 import ConfirmDialog from '../components/ConfirmDialog/ConfirmDialog';
+import GlobalModuleSwitcher from '../components/GlobalModuleSwitcher';
 
 /**
  * @component DashboardLayout
@@ -372,6 +373,9 @@ const DashboardLayout = ({ children }) => {
           </div>
 
           <div className="header-right-group">
+            {/* Global Module Switcher */}
+            <GlobalModuleSwitcher />
+
             {/* Dynamic Company Selector Dropdown */}
             <div className="header-company-container" style={{ position: 'relative' }} ref={companyDropdownRef}>
               <div className="header-company-dropdown" onClick={() => setShowCompanyDropdown(!showCompanyDropdown)}>

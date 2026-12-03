@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FaArrowLeft, FaSave, FaPrint, FaDownload, FaEye, FaEdit, FaUndo } from 'react-icons/fa';
+import AutoWrapCell from '../components/AutoWrapCell';
+import { getSavedRecords, saveFormRecord } from '../services/nablRegistry';
 
 const STORAGE_KEY = 'jlt_housekeeping_record_6_3_f_02';
 
@@ -108,25 +110,26 @@ const CommonFooter = ({ pageNum }) => (
 
 const HousekeepingRecord = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [recordId, setRecordId] = useState(() => searchParams.get('id') || null);
   const [month, setMonth] = useState('');
   const [checklist, setChecklist] = useState(createEmptyChecklist);
   const [dailyRows, setDailyRows] = useState(createEmptyDailyRows);
-  const [isPreview, setIsPreview] = useState(false);
+  const [isPreview, setIsPreview] = useState(() => searchParams.get('mode') === 'preview');
   const [savedNotice, setSavedNotice] = useState('');
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed.month !== undefined) setMonth(parsed.month);
-        if (Array.isArray(parsed.checklist) && parsed.checklist.length === 20) setChecklist(parsed.checklist);
-        if (Array.isArray(parsed.dailyRows) && parsed.dailyRows.length === 31) setDailyRows(parsed.dailyRows);
+    const idParam = searchParams.get('id');
+    if (idParam) {
+      const found = getSavedRecords('housekeeping').find((r) => r.id === idParam);
+      if (found) {
+        setRecordId(found.id);
+        if (found.month !== undefined) setMonth(found.month);
+        if (Array.isArray(found.checklist) && found.checklist.length === 20) setChecklist(found.checklist);
+        if (Array.isArray(found.dailyRows) && found.dailyRows.length === 31) setDailyRows(found.dailyRows);
       }
-    } catch {
-      // ignore storage read error
     }
-  }, []);
+  }, [searchParams]);
 
   const handleChecklistChange = (idx, field, value) => {
     setChecklist((prev) => prev.map((item, i) => (i === idx ? { ...item, [field]: value } : item)));
@@ -137,9 +140,16 @@ const HousekeepingRecord = () => {
   };
 
   const handleSave = () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ month, checklist, dailyRows }));
-    setSavedNotice('Housekeeping Record saved successfully.');
-    setTimeout(() => setSavedNotice(''), 2500);
+    const savedId = saveFormRecord('housekeeping', {
+      id: recordId,
+      title: month ? `House Keeping — ${month}` : `House Keeping (${new Date().toLocaleDateString()})`,
+      month,
+      checklist,
+      dailyRows
+    });
+    setRecordId(savedId);
+    setSavedNotice('Housekeeping Record saved successfully!');
+    setTimeout(() => setSavedNotice(''), 3000);
   };
 
   const handleReset = () => {
@@ -219,14 +229,30 @@ const HousekeepingRecord = () => {
       >
         <button
           type="button"
-          onClick={() => navigate('/nabl-technical')}
+          onClick={() => navigate('/nabl-technical/form/housekeeping')}
           style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', color: '#334155' }}
         >
           <FaArrowLeft size={12} /> Back
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-          {savedNotice && <span style={{ fontSize: '0.8rem', color: '#059669', fontWeight: 600 }}>{savedNotice}</span>}
+          {savedNotice && (
+            <div style={{
+              position: 'fixed',
+              top: '20px',
+              right: '24px',
+              zIndex: 9999,
+              background: '#059669',
+              color: '#ffffff',
+              padding: '0.75rem 1.25rem',
+              borderRadius: '10px',
+              boxShadow: '0 10px 25px rgba(5, 150, 105, 0.35)',
+              fontWeight: 700,
+              fontSize: '0.88rem'
+            }}>
+              ✓ {savedNotice}
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setIsPreview(!isPreview)}
@@ -316,16 +342,13 @@ const HousekeepingRecord = () => {
                     <td style={{ border: '1px solid #555555', padding: '2px 5px' }}>{item.text}</td>
                     {['observation', 'remarks'].map((field) => (
                       <td key={field} style={{ border: '1px solid #555555', padding: '1px 3px' }}>
-                        {isPreview ? (
-                          <span>{checklist[idx]?.[field]}</span>
-                        ) : (
-                          <input
-                            type="text"
-                            value={checklist[idx]?.[field] || ''}
-                            onChange={(e) => handleChecklistChange(idx, field, e.target.value)}
-                            style={{ width: '100%', border: 'none', outline: 'none', fontFamily: 'inherit', fontSize: '0.72rem', background: 'transparent' }}
-                          />
-                        )}
+                        <AutoWrapCell
+                          value={checklist[idx]?.[field] || ''}
+                          isPreview={isPreview}
+                          align="left"
+                          fontSize="0.72rem"
+                          onChange={(val) => handleChecklistChange(idx, field, val)}
+                        />
                       </td>
                     ))}
                   </tr>

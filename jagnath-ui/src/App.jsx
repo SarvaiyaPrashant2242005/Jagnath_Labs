@@ -35,6 +35,9 @@ import Invoices from './modules/dashboard/pages/Invoices';
 import NablTechnicalRecords from './modules/dashboard/pages/NablTechnicalRecords';
 import EnvironmentRecord from './modules/dashboard/pages/EnvironmentRecord';
 import HousekeepingRecord from './modules/dashboard/pages/HousekeepingRecord';
+import FireFightingRecord from './modules/dashboard/pages/FireFightingRecord';
+import FirstAidRecord from './modules/dashboard/pages/FirstAidRecord';
+import AccidentalReport from './modules/dashboard/pages/AccidentalReport';
 import { getStoredUser } from './modules/auth/services/authService';
 import './assets/styles/index.css';
 
@@ -227,8 +230,13 @@ function App() {
         <Route path="/reports" element={<ProtectedRoute><PlaceholderPage title="Reports Directory" /></ProtectedRoute>} />
         <Route path="/invoices" element={<ProtectedRoute><Invoices /></ProtectedRoute>} />
         <Route path="/nabl-technical" element={<ProtectedRoute><NablTechnicalRecords /></ProtectedRoute>} />
+        <Route path="/nabl-technical/category/:categoryId" element={<ProtectedRoute><NablTechnicalRecords /></ProtectedRoute>} />
+        <Route path="/nabl-technical/form/:formKey" element={<ProtectedRoute><NablTechnicalRecords /></ProtectedRoute>} />
         <Route path="/nabl-technical/environment-record" element={<ProtectedRoute><EnvironmentRecord /></ProtectedRoute>} />
         <Route path="/nabl-technical/housekeeping" element={<ProtectedRoute><HousekeepingRecord /></ProtectedRoute>} />
+        <Route path="/nabl-technical/fire-fighting" element={<ProtectedRoute><FireFightingRecord /></ProtectedRoute>} />
+        <Route path="/nabl-technical/first-aid" element={<ProtectedRoute><FirstAidRecord /></ProtectedRoute>} />
+        <Route path="/nabl-technical/accidental-report" element={<ProtectedRoute><AccidentalReport /></ProtectedRoute>} />
         <Route path="/dispatch" element={<ProtectedRoute><PlaceholderPage title="Dispatch Directory" /></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><PlaceholderPage title="Settings Directory" /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
