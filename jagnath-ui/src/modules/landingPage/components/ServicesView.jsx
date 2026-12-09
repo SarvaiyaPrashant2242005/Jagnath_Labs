@@ -70,9 +70,9 @@ export const ServicesView = ({ onAppointmentClick, onSelectCategory }) => {
           </div>
 
           <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '2rem',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '4rem',
             marginBottom: '4rem'
           }}>
             {SERVICE_CATEGORIES.map((cat, idx) => (
@@ -80,98 +80,86 @@ export const ServicesView = ({ onAppointmentClick, onSelectCategory }) => {
                 key={cat.id}
                 onClick={() => handleCardClick(cat.slug)}
                 style={{
-                  backgroundColor: '#ffffff',
-                  borderRadius: '20px',
-                  border: '1px solid #e2e8f0',
-                  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05)',
-                  overflow: 'hidden',
                   display: 'flex',
-                  flexDirection: 'column',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-6px)';
-                  e.currentTarget.style.boxShadow = '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.06)';
-                  e.currentTarget.style.borderColor = '#66b834';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05)';
-                  e.currentTarget.style.borderColor = '#e2e8f0';
+                  flexDirection: idx % 2 === 0 ? 'row' : 'row-reverse',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: '3rem',
+                  cursor: 'pointer'
                 }}
               >
-                {/* Category Image Header */}
-                <div style={{ position: 'relative', height: '200px', width: '100%', overflow: 'hidden' }}>
+                {/* Left Side: Rounded Image */}
+                <div style={{
+                  position: 'relative',
+                  flex: '1 1 340px',
+                  minHeight: '320px',
+                  borderRadius: '20px',
+                  overflow: 'hidden',
+                  boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05)'
+                }}>
                   <img 
                     src={cat.image} 
                     alt={cat.title}
                     style={{
                       width: '100%',
                       height: '100%',
+                      minHeight: '320px',
                       objectFit: 'cover',
+                      display: 'block',
                       transition: 'transform 0.5s ease'
                     }}
                   />
-                  <div style={{
-                    position: 'absolute',
-                    top: '1rem',
-                    left: '1rem',
-                    backgroundColor: 'rgba(15, 23, 42, 0.75)',
-                    backdropFilter: 'blur(4px)',
-                    color: '#ffffff',
-                    padding: '0.35rem 0.75rem',
-                    borderRadius: '9999px',
-                    fontSize: '0.75rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.05em'
-                  }}>
-                    {cat.badge}
-                  </div>
-                  <div style={{
-                    position: 'absolute',
-                    bottom: '1rem',
-                    right: '1rem',
-                    width: '48px',
-                    height: '48px',
-                    borderRadius: '14px',
-                    backgroundColor: '#ffffff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#047857',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
-                  }}>
-                    {categoryIconMap[cat.iconName] || <Briefcase size={24} />}
-                  </div>
                 </div>
 
-                {/* Card Content */}
-                <div style={{ padding: '1.75rem', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                  <h3 style={{ fontSize: '1.35rem', fontWeight: 700, color: '#0f172a', margin: '0 0 0.5rem 0' }}>
+                {/* Right Side: Info & Capabilities */}
+                <div style={{ flex: '1.2 1 380px', display: 'flex', flexDirection: 'column' }}>
+                  <div style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    alignSelf: 'flex-start',
+                    backgroundColor: '#ecfdf5',
+                    color: '#047857',
+                    padding: '0.35rem 0.9rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.06em',
+                    textTransform: 'uppercase',
+                    marginBottom: '1rem'
+                  }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center' }}>
+                      {React.cloneElement(categoryIconMap[cat.iconName] || <Briefcase size={16} />, { size: 16 })}
+                    </span>
+                    <span>{cat.badge}</span>
+                  </div>
+
+                  <h3 style={{ fontSize: '1.85rem', fontWeight: 800, color: '#0f172a', margin: '0 0 0.85rem 0', lineHeight: 1.25 }}>
                     {cat.title}
                   </h3>
-                  <p style={{ fontSize: '0.9rem', color: '#64748b', lineHeight: 1.5, margin: '0 0 1.25rem 0', flex: 1 }}>
+                  <p style={{ fontSize: '0.98rem', color: '#475569', lineHeight: 1.65, margin: '0 0 1.5rem 0' }}>
                     {cat.heroDescription}
                   </p>
 
                   <div style={{ 
-                    borderTop: '1px solid #f1f5f9', 
-                    paddingTop: '1rem',
+                    backgroundColor: '#f8fafc',
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '16px',
+                    padding: '1.25rem 1.5rem',
                     marginBottom: '1.25rem' 
                   }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.5rem' }}>
+                    <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0f172a', display: 'block', marginBottom: '0.75rem' }}>
                       Key Capabilities ({cat.services.length} Services):
                     </span>
-                    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                       {cat.services.slice(0, 3).map((s) => (
-                        <li key={s.id} style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.85rem', color: '#334155' }}>
-                          <CheckCircle2 size={14} color="#66b834" />
+                        <li key={s.id} style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.9rem', color: '#334155' }}>
+                          <CheckCircle2 size={16} color="#66b834" />
                           <span>{s.name}</span>
                         </li>
                       ))}
                       {cat.services.length > 3 && (
-                        <li style={{ fontSize: '0.8rem', color: '#047857', fontWeight: 600, paddingLeft: '1.25rem' }}>
+                        <li style={{ fontSize: '0.85rem', color: '#047857', fontWeight: 600, paddingLeft: '1.5rem', marginTop: '0.15rem' }}>
                           + {cat.services.length - 3} more specialized services
                         </li>
                       )}
@@ -179,28 +167,15 @@ export const ServicesView = ({ onAppointmentClick, onSelectCategory }) => {
                   </div>
 
                   <div style={{
-                    display: 'flex',
+                    display: 'inline-flex',
                     alignItems: 'center',
-                    justifyContent: 'space-between',
-                    marginTop: 'auto',
-                    paddingTop: '0.75rem',
-                    borderTop: '1px solid #f1f5f9'
+                    gap: '0.5rem',
+                    color: '#047857',
+                    fontWeight: 700,
+                    fontSize: '0.95rem'
                   }}>
-                    <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#047857' }}>
-                      Explore Category Page
-                    </span>
-                    <div style={{
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '50%',
-                      backgroundColor: '#ecfdf5',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: '#047857'
-                    }}>
-                      <ArrowRight size={16} />
-                    </div>
+                    <span>Explore Category Page</span>
+                    <ArrowRight size={16} />
                   </div>
                 </div>
               </div>

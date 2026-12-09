@@ -1,12 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  FaPlus, 
-  FaCopy, 
-  FaTrash, 
-  FaCheck, 
-  FaExclamationTriangle, 
-  FaLayerGroup, 
-  FaChevronLeft, 
+import {
+  FaPlus,
+  FaCopy,
+  FaTrash,
+  FaCheck,
+  FaExclamationTriangle,
+  FaLayerGroup,
+  FaChevronLeft,
   FaChevronRight,
   FaFileAlt,
   FaFileArchive,
@@ -76,149 +76,102 @@ export const MultiReportNavigator = ({
     >
       {/* Top Row: Header + Direct Action Buttons */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-      {/* 1. Header with report count and pagination */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-          <div
-            style={{
-              width: '26px',
-              height: '26px',
-              borderRadius: '6px',
-              background: '#ecfdf5',
-              color: '#059669',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '0.8rem'
-            }}
-          >
-            <FaLayerGroup />
+        {/* 1. Header with report count and pagination */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+            <div
+              style={{
+                width: '26px',
+                height: '26px',
+                borderRadius: '6px',
+                background: '#ecfdf5',
+                color: '#059669',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '0.8rem'
+              }}
+            >
+              <FaLayerGroup />
+            </div>
+            <span style={{ fontWeight: 800, fontSize: '0.9rem', color: '#0f172a' }}>
+              My Reports ({reports.length})
+            </span>
           </div>
-          <span style={{ fontWeight: 800, fontSize: '0.9rem', color: '#0f172a' }}>
-            My Reports ({reports.length})
-          </span>
+
+          {/* Prev / Next buttons */}
+          {reports.length > 1 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+              <button
+                type="button"
+                onClick={() => onSelectReport(Math.max(0, activeReportIndex - 1))}
+                disabled={activeReportIndex === 0}
+                title="Previous Report"
+                style={{
+                  border: '1px solid #e2e8f0',
+                  background: '#f8fafc',
+                  color: activeReportIndex === 0 ? '#cbd5e1' : '#475569',
+                  borderRadius: '5px',
+                  width: '24px',
+                  height: '24px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: activeReportIndex === 0 ? 'not-allowed' : 'pointer'
+                }}
+              >
+                <FaChevronLeft size={9} />
+              </button>
+              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', padding: '0 3px' }}>
+                {activeReportIndex + 1}/{reports.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => onSelectReport(Math.min(reports.length - 1, activeReportIndex + 1))}
+                disabled={activeReportIndex === reports.length - 1}
+                title="Next Report"
+                style={{
+                  border: '1px solid #e2e8f0',
+                  background: '#f8fafc',
+                  color: activeReportIndex === reports.length - 1 ? '#cbd5e1' : '#475569',
+                  borderRadius: '5px',
+                  width: '24px',
+                  height: '24px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: activeReportIndex === reports.length - 1 ? 'not-allowed' : 'pointer'
+                }}
+              >
+                <FaChevronRight size={9} />
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Prev / Next buttons */}
-        {reports.length > 1 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-            <button
-              type="button"
-              onClick={() => onSelectReport(Math.max(0, activeReportIndex - 1))}
-              disabled={activeReportIndex === 0}
-              title="Previous Report"
-              style={{
-                border: '1px solid #e2e8f0',
-                background: '#f8fafc',
-                color: activeReportIndex === 0 ? '#cbd5e1' : '#475569',
-                borderRadius: '5px',
-                width: '24px',
-                height: '24px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: activeReportIndex === 0 ? 'not-allowed' : 'pointer'
-              }}
-            >
-              <FaChevronLeft size={9} />
-            </button>
-            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', padding: '0 3px' }}>
-              {activeReportIndex + 1}/{reports.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => onSelectReport(Math.min(reports.length - 1, activeReportIndex + 1))}
-              disabled={activeReportIndex === reports.length - 1}
-              title="Next Report"
-              style={{
-                border: '1px solid #e2e8f0',
-                background: '#f8fafc',
-                color: activeReportIndex === reports.length - 1 ? '#cbd5e1' : '#475569',
-                borderRadius: '5px',
-                width: '24px',
-                height: '24px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: activeReportIndex === reports.length - 1 ? 'not-allowed' : 'pointer'
-              }}
-            >
-              <FaChevronRight size={9} />
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* 2. Direct Add New Report Buttons (Horizontal Bar) */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
-        <button
-          type="button"
-          onClick={() => onAddNewReport('blank')}
-          title="Fresh report with empty location & sample info"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-            backgroundColor: '#eff6ff',
-            color: '#1d4ed8',
-            border: '1px solid #bfdbfe',
-            borderRadius: '8px',
-            padding: '0.45rem 0.85rem',
-            fontSize: '0.8rem',
-            fontWeight: 600,
-            cursor: 'pointer'
-          }}
-        >
-          <FaFileAlt size={12} />
-          <span>Start Blank</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onAddNewReport('reuse')}
-          title="Retain customer, work & parameters for new location"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-            backgroundColor: '#ecfdf5',
-            color: '#047857',
-            border: '1px solid #a7f3d0',
-            borderRadius: '8px',
-            padding: '0.45rem 0.85rem',
-            fontSize: '0.8rem',
-            fontWeight: 600,
-            cursor: 'pointer'
-          }}
-        >
-          <FaCopy size={12} />
-          <span>Reuse Existing Info</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            if (onOpenCustomerImport) onOpenCustomerImport();
-          }}
-          title="Search previous customer reports from database"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-            backgroundColor: '#fffbeb',
-            color: '#b45309',
-            border: '1px solid #fde68a',
-            borderRadius: '8px',
-            padding: '0.45rem 0.85rem',
-            fontSize: '0.8rem',
-            fontWeight: 600,
-            cursor: 'pointer'
-          }}
-        >
-          <FaHistory size={12} />
-          <span>Import Previous Report</span>
-        </button>
-      </div>
+        {/* 2. Single Add New Button */}
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          <button
+            type="button"
+            onClick={() => onAddNewReport('blank')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              backgroundColor: '#047857',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: '8px',
+              padding: '0.45rem 0.95rem',
+              fontSize: '0.8rem',
+              fontWeight: 600,
+              cursor: 'pointer'
+            }}
+          >
+            <FaPlus size={11} />
+            <span>Add New</span>
+          </button>
+        </div>
       </div>
 
       {/* 3. Reports List with Single Print/Download Actions */}
@@ -286,27 +239,6 @@ export const MultiReportNavigator = ({
                     }}
                   >
                     <FaPrint size={11} />
-                  </button>
-
-                  {/* Single Report Download HTML/PDF File */}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (onDownloadSingleReport) onDownloadSingleReport(idx);
-                    }}
-                    title="Download this report document"
-                    style={{
-                      border: 'none',
-                      background: 'none',
-                      color: '#047857',
-                      cursor: 'pointer',
-                      padding: '2px',
-                      display: 'flex',
-                      alignItems: 'center'
-                    }}
-                  >
-                    <FaFilePdf size={11} />
                   </button>
 
                   {/* Remove Button */}

@@ -39,12 +39,14 @@ const TestReportForm = () => {
   const queryParams = new URLSearchParams(location.search);
   const isMultiParamMode = queryParams.get('mode') === 'multiple';
 
-  // Helper to generate distinct report numbers for new reports
-  const generateNewReportNumber = (offset = 0) => {
+  const [baseReportOffset, setBaseReportOffset] = useState(0);
+
+  // Helper to generate sequential report numbers for new reports
+  const generateNewReportNumber = (offset = 0, baseOffset = baseReportOffset) => {
     const now = new Date();
     const mm = String(now.getMonth() + 1).padStart(2, '0');
     const yy = String(now.getFullYear()).slice(-2);
-    const suffix = String(Date.now() + offset).slice(-5);
+    const suffix = String(baseOffset + offset + 1).padStart(5, '0');
     return `JLT01${mm}${yy}RR${suffix}`;
   };
 
@@ -114,7 +116,7 @@ const TestReportForm = () => {
   const [formData, setFormData] = useState({
     formatNo: 'Format No. 7.8 F-02',
     reportDate: new Date().toISOString().split('T')[0],
-    reportNumber: '',
+    reportNumber: !isEditing ? initialReportItem.formData.reportNumber : '',
     nameOfWork: '',
     detailsOfSample: '',
     packingDetails: '',
@@ -172,6 +174,45 @@ const TestReportForm = () => {
       }
     };
     fetchCompanyData();
+
+    if (!isEditing) {
+      const fetchExistingReportCount = async () => {
+        try {
+          const activeCompId = localStorage.getItem('selectedCompanyId') || '';
+          const url = activeCompId ? `${TEST_REPORT_ENDPOINTS.GET_ALL}?companyId=${activeCompId}` : TEST_REPORT_ENDPOINTS.GET_ALL;
+          const res = await apiService.get(url);
+          if (res?.data) {
+            const rList = Array.isArray(res.data) ? res.data : (res.data.rows || []);
+            const count = rList.length;
+            setBaseReportOffset(count);
+            setSessionReports(prev => prev.map((rep, idx) => {
+              const seqNo = generateNewReportNumber(idx, count);
+              const syncRef = !rep.formData?.referenceNo || rep.formData.referenceNo === rep.formData.reportNumber;
+              return {
+                ...rep,
+                formData: {
+                  ...rep.formData,
+                  reportNumber: seqNo,
+                  ...(syncRef ? { referenceNo: seqNo } : {})
+                }
+              };
+            }));
+            setFormData(prev => {
+              const seqNo = generateNewReportNumber(0, count);
+              const syncRef = !prev.referenceNo || prev.referenceNo === prev.reportNumber;
+              return {
+                ...prev,
+                reportNumber: seqNo,
+                ...(syncRef ? { referenceNo: seqNo } : {})
+              };
+            });
+          }
+        } catch (err) {
+          console.error('Failed to load existing report count', err);
+        }
+      };
+      fetchExistingReportCount();
+    }
   }, []);
 
   const getPreviewLogoUrl = () => {
@@ -705,6 +746,7 @@ const TestReportForm = () => {
       const activeCompId = localStorage.getItem('selectedCompanyId');
       const payload = {
         ...formData,
+        reportNumber: formData.reportNumber?.trim() || `TR-${Date.now().toString().slice(-6)}`,
         reviewedBy: formData.reviewedByAnalyst || formData.reviewedBy || '',
         parametersList,
         clientId: formData.clientId || selectedCustomerDirect?.id || null,
@@ -737,6 +779,7 @@ const TestReportForm = () => {
       const activeCompId = localStorage.getItem('selectedCompanyId');
       const payload = {
         ...formData,
+        reportNumber: formData.reportNumber?.trim() || `TR-${Date.now().toString().slice(-6)}`,
         reviewedBy: formData.reviewedByAnalyst || formData.reviewedBy || '',
         parametersList,
         clientId: formData.clientId || selectedCustomerDirect?.id || null,
@@ -787,7 +830,10 @@ const TestReportForm = () => {
   };
 
   const handleSaveAndPrint = () => {
-    const validation = validateReportDataIntegrity(formData, parametersList);
+    const validation = validateReportDataIntegrity(
+      { ...formData, reportNumber: formData.reportNumber?.trim() || `TR-${Date.now().toString().slice(-6)}` },
+      parametersList
+    );
     if (!validation.isValid) {
       triggerToast(validation.errors[0], 'error');
       return;
@@ -1005,7 +1051,21 @@ const TestReportForm = () => {
       return;
     }
 
-    const updatedList = sessionReports.filter((_, idx) => idx !== idxToRemove);
+    const filteredList = sessionReports.filter((_, idx) => idx !== idxToRemove);
+    const updatedList = !isEditing
+      ? filteredList.map((rep, idx) => {
+          const seqNo = generateNewReportNumber(idx);
+          const syncRef = !rep.formData?.referenceNo || rep.formData.referenceNo === rep.formData.reportNumber;
+          return {
+            ...rep,
+            formData: {
+              ...rep.formData,
+              reportNumber: seqNo,
+              ...(syncRef ? { referenceNo: seqNo } : {})
+            }
+          };
+        })
+      : filteredList;
     let newActiveIdx = activeReportIndex;
     if (idxToRemove === activeReportIndex) {
       newActiveIdx = Math.max(0, activeReportIndex - 1);
