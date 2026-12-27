@@ -905,7 +905,7 @@ const TestRequestForm = () => {
       let activeList = list.filter(p => {
         const isActive = p.status === 'Active' || p.status === true || !p.status;
         const isGpcb = p.isGpcb === true || p.is_gpcb === true || p.type === 'GPCB' || p.type === 'gpcb';
-        const matchesGpcb = gpcbOnlyFlag ? isGpcb : !isGpcb;
+        const matchesGpcb = gpcbOnlyFlag ? isGpcb : true;
         return isActive && matchesGpcb;
       });
 
@@ -918,7 +918,7 @@ const TestRequestForm = () => {
             const allList = Array.isArray(allRes?.data) ? allRes.data : (allRes?.data?.rows || []);
             const extraParams = allList.filter(p => {
               const isGpcb = p.isGpcb === true || p.is_gpcb === true || p.type === 'GPCB' || p.type === 'gpcb';
-              const matchesGpcb = gpcbOnlyFlag ? isGpcb : !isGpcb;
+              const matchesGpcb = gpcbOnlyFlag ? isGpcb : true;
               return missingIds.includes(p.id) && matchesGpcb;
             });
             activeList = [...activeList, ...extraParams];
@@ -2147,7 +2147,7 @@ const TestRequestForm = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <label style={{ fontSize: '0.9rem', fontWeight: 600, color: '#334155' }}>
-                    Location of Sample <span style={{ color: '#ef4444' }}>*</span>
+                    Location of Sample
                   </label>
                   <AddMasterButton
                     label="Add Location"
@@ -2167,7 +2167,7 @@ const TestRequestForm = () => {
                       handleAddLocation(selectedVal);
                     }
                   }}
-                  placeholder="Select Location of Sample"
+                  placeholder="Select Location of Sample (Optional)"
                   searchPlaceholder="Search or select location..."
                 />
               </div>
@@ -2254,11 +2254,20 @@ const TestRequestForm = () => {
               const currentLoc = activeLocationTab || configuredLocations[0] || 'Inlet';
               const curLocChecks = locationParameters[currentLoc] || {};
 
+              const activeDeptIds = selectedDepartmentIds.length > 0 ? selectedDepartmentIds : (formData.departmentId ? [formData.departmentId] : []);
+              const activeCatIds = selectedCategoryIds.length > 0 ? selectedCategoryIds : (formData.categoryId ? [formData.categoryId] : []);
               const categoryFilteredParams = parameters.filter(param => {
+                const paramDeptId = param.departmentId || param.department?.id || param.category?.departmentId;
+                const matchesDept = activeDeptIds.length === 0 || !paramDeptId || activeDeptIds.includes(paramDeptId);
+
+                const paramCatId = param.categoryId || param.category?.id;
+                const matchesCat = activeCatIds.length === 0 || !paramCatId || activeCatIds.includes(paramCatId);
+
                 const matchesSubCat = !selectedSubCategory ||
                   param.subCategoryId === selectedSubCategory ||
                   param.subCategory?.id === selectedSubCategory;
-                return matchesSubCat;
+
+                return matchesDept && matchesCat && matchesSubCat;
               });
               const searchFilteredParams = categoryFilteredParams
                 .filter(param => {
