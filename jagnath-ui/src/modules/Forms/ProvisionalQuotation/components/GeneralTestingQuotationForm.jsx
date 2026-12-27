@@ -744,7 +744,7 @@ export const GeneralTestingQuotationForm = ({ quotationId = null }) => {
                     <label className="form-label text-xs font-semibold">Lab Company Name</label>
                     <input
                       type="text"
-                      value={formData.labProfile?.companyName || 'AKSHAAR ANALYTICAL LABORATORIES PRIVATE LTD.'}
+                      value={formData.labProfile?.companyName ?? 'AKSHAAR ANALYTICAL LABORATORIES PRIVATE LTD.'}
                       onChange={(e) => setFormData(prev => ({ ...prev, labProfile: { ...(prev.labProfile || {}), companyName: e.target.value } }))}
                       className="form-control font-bold"
                     />
