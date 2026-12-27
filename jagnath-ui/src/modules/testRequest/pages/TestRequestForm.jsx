@@ -569,7 +569,7 @@ const TestRequestForm = () => {
         apiService.get(COMPANY_ENDPOINTS.GET_MY),
         apiService.get(CAUTION_ENDPOINTS.GET_ALL),
         apiService.get(PRICE_MASTER_ENDPOINTS.GET_ALL),
-        apiService.get(`${DEPARTMENT_ENDPOINTS.GET_ALL}?companyId=${targetCompanyId}&status=Active&limit=500&gpcbOnly=false&isGpcb=false`),
+        apiService.get(`${DEPARTMENT_ENDPOINTS.GET_ALL}?status=Active&limit=500`),
         apiService.get(CATEGORY_ENDPOINTS.GET_ALL),
         apiService.get(`${LOCATION_SAMPLE_ENDPOINTS.GET_ALL}?status=Active`)
       ]);
@@ -803,8 +803,10 @@ const TestRequestForm = () => {
 
   const fetchDepartmentsList = async (gpcbOnlyFlag = isGpcbOnly) => {
     try {
-      const activeCompId = formData.companyId || localStorage.getItem('selectedCompanyId') || '';
-      let url = `${DEPARTMENT_ENDPOINTS.GET_ALL}?companyId=${activeCompId}&status=Active&limit=500&gpcbOnly=${gpcbOnlyFlag ? 'true' : 'false'}&isGpcb=${gpcbOnlyFlag ? 'true' : 'false'}`;
+      let url = `${DEPARTMENT_ENDPOINTS.GET_ALL}?status=Active&limit=500`;
+      if (gpcbOnlyFlag) {
+        url += `&gpcbOnly=true&isGpcb=true`;
+      }
       const res = await apiService.get(url);
       if (res?.data) {
         setDepartments(res.data.rows || res.data || []);
@@ -2165,6 +2167,9 @@ const TestRequestForm = () => {
                   onChange={(selectedVal) => {
                     if (selectedVal) {
                       handleAddLocation(selectedVal);
+                    } else {
+                      setActiveLocationTab('');
+                      setConfiguredLocations([]);
                     }
                   }}
                   placeholder="Select Location of Sample (Optional)"

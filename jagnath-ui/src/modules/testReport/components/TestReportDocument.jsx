@@ -83,14 +83,79 @@ export const resolveLogoUrl = (report, company) => {
  * - Multi-page report: Page 1 holds metadata table + up to 18 parameters.
  *   Subsequent continuation pages hold up to 26 parameters each, with the last page holding remaining parameters + terms + signatures + footer.
  */
+/**
+ * Estimates the rendered height (in mm) of a single parameter row based on text wrapping.
+ */
+const estimateParameterRowHeightMm = (param) => {
+  const nameLen = String(sanitizeSamplingParamName(param?.parameterName || param?.name || '')).length;
+  const methodLen = String(param?.referenceMethod || param?.testMethod || '').length;
+  const unitLen = String(param?.unit || '').length;
+  const resultLen = String(param?.result || '').length;
+  const limitLen = String(param?.permissibleLimit || '').length;
+
+  const lines = Math.max(
+    1,
+    Math.ceil(nameLen / 34),
+    Math.ceil(methodLen / 24),
+    Math.ceil(unitLen / 12),
+    Math.ceil(resultLen / 14),
+    Math.ceil(limitLen / 18)
+  );
+  // Base single-line row ~5.5mm, each wrapped line adds ~3.6mm
+  return 5.5 + (lines - 1) * 3.6;
+};
+
+/**
+ * Splits parameter list into pages dynamically based on estimated row heights
+ * and available A4 printable area:
+ * - Page 1 has the header, metadata table (~88mm), and footer (~140mm available for rows).
+ * - Continuation pages have header + footer (~235mm available for rows).
+ * - Final page reserves ~56mm for Terms & Conditions, Signatures, and End of Test Report.
+ */
 export const paginateParameters = (paramsList = []) => {
   const total = paramsList.length;
   if (total === 0) return [[]];
 
+  const PAGE1_CAPACITY_MM = 140;
+  const CONT_CAPACITY_MM = 235;
+  const FINAL_SECTION_RESERVE_MM = 56;
+
   const pages = [];
-  for (let i = 0; i < total; i += 15) {
-    pages.push(paramsList.slice(i, i + 15));
+  let idx = 0;
+
+  while (idx < total) {
+    const isFirstPage = pages.length === 0;
+    const maxPageHeight = isFirstPage ? PAGE1_CAPACITY_MM : CONT_CAPACITY_MM;
+    const pageRows = [];
+    let usedHeight = 0;
+
+    while (idx < total) {
+      const rowH = estimateParameterRowHeightMm(paramsList[idx]);
+      if (pageRows.length > 0 && usedHeight + rowH > maxPageHeight) {
+        break;
+      }
+      pageRows.push(paramsList[idx]);
+      usedHeight += rowH;
+      idx++;
+    }
+
+    // If this is the last page, ensure there is room for Terms + Signatures + End of Report
+    if (idx === total && usedHeight + FINAL_SECTION_RESERVE_MM > maxPageHeight && pageRows.length > 1) {
+      // Move as few trailing rows as needed to a new final page so Terms + Signatures fit cleanly
+      const overflowRows = [];
+      while (pageRows.length > 1 && usedHeight + FINAL_SECTION_RESERVE_MM > maxPageHeight) {
+        const popped = pageRows.pop();
+        usedHeight -= estimateParameterRowHeightMm(popped);
+        overflowRows.unshift(popped);
+      }
+      pages.push(pageRows);
+      pages.push(overflowRows);
+      break;
+    }
+
+    pages.push(pageRows);
   }
+
   return pages;
 };
 

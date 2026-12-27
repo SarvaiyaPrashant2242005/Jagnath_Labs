@@ -774,6 +774,14 @@ const TestReportForm = () => {
 
   // Core save-and-print logic
   const executeSaveAndPrint = async () => {
+    if (!isEditing && sessionReports.length > 1) {
+      const allSaved = await handleSaveAllSessionReports(true);
+      if (allSaved) {
+        handlePrintAllCombined();
+      }
+      return;
+    }
+
     setSubmitting(true);
     try {
       const activeCompId = localStorage.getItem('selectedCompanyId');
@@ -1090,7 +1098,7 @@ const TestReportForm = () => {
   };
 
   // Batch Save all session reports
-  const handleSaveAllSessionReports = async () => {
+  const handleSaveAllSessionReports = async (skipNavigate = false) => {
     // 1. Snapshot all reports
     const allSnapshot = sessionReports.map((rep, idx) => {
       if (idx === activeReportIndex) {
@@ -1121,7 +1129,7 @@ const TestReportForm = () => {
       const firstErrIdx = Object.keys(errors)[0];
       handleSelectSessionReport(Number(firstErrIdx));
       triggerToast(`Validation failed for Report 0${Number(firstErrIdx) + 1}: ${errors[firstErrIdx][0]}`, 'error');
-      return;
+      return false;
     }
 
     setIsBatchSaving(true);
@@ -1141,18 +1149,21 @@ const TestReportForm = () => {
         status: 'Completed'
       }));
 
-      const res = await apiService.post(TEST_REPORT_ENDPOINTS.CREATE_BATCH, {
-        batchId: batchSessionId,
-        reports: payloadReports
-      });
+      for (const payload of payloadReports) {
+        await apiService.post(TEST_REPORT_ENDPOINTS.CREATE, payload);
+      }
 
       triggerToast(`Successfully saved all ${payloadReports.length} test reports!`, 'success');
-      setTimeout(() => {
-        navigate('/test-reports');
-      }, 700);
+      if (!skipNavigate) {
+        setTimeout(() => {
+          navigate('/test-reports');
+        }, 700);
+      }
+      return true;
     } catch (err) {
       console.error('Batch save error:', err);
       triggerToast(err?.response?.data?.message || err?.message || 'Failed to save all reports.', 'error');
+      return false;
     } finally {
       setIsBatchSaving(false);
     }
