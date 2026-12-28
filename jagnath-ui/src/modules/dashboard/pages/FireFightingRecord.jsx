@@ -7,10 +7,10 @@ import { getSavedRecords, saveFormRecord } from '../services/nablRegistry';
 const STORAGE_KEY = 'jlt_fire_fighting_record_6_3_f_04';
 
 const createInitialRows = () => [
-  { srNo: '1.', type: 'Dry chemical Powder', idNo: 'JLT/01/18/01', capacity: '2 Kg', location: 'Hot Lab', condition: 'Good', maintDate: '15/06/2019', nextDueDate: '14/06/2020' },
-  { srNo: '2.', type: 'Carbon Dioxide', idNo: 'JLT/01/18/02', capacity: '4.5 Kg', location: 'Wet Lab', condition: 'Good', maintDate: '04/09/2019', nextDueDate: '03/09/2020' },
-  { srNo: '3.', type: 'Dry chemical Powder', idNo: 'JLT/01/18/03', capacity: '2 Kg', location: 'Dry Lab', condition: 'Good', maintDate: '15/06/2019', nextDueDate: '14/06/2020' },
-  { srNo: '4.', type: 'Dry chemical Powder', idNo: 'JLT/01/18/04', capacity: '6 Kg', location: 'Reception', condition: 'Good', maintDate: '15/06/2019', nextDueDate: '14/06/2020' },
+  { srNo: '1.', type: 'Dry chemical Powder', idNo: 'JLT/01/18/01', capacity: '2 Kg', location: 'Hot Lab', condition: 'Good', maintDate: '', nextDueDate: '' },
+  { srNo: '2.', type: 'Carbon Dioxide', idNo: 'JLT/01/18/02', capacity: '4.5 Kg', location: 'Wet Lab', condition: 'Good', maintDate: '', nextDueDate: '' },
+  { srNo: '3.', type: 'Dry chemical Powder', idNo: 'JLT/01/18/03', capacity: '2 Kg', location: 'Dry Lab', condition: 'Good', maintDate: '', nextDueDate: '' },
+  { srNo: '4.', type: 'Dry chemical Powder', idNo: 'JLT/01/18/04', capacity: '6 Kg', location: 'Reception', condition: 'Good', maintDate: '', nextDueDate: '' },
   { srNo: '5.', type: '', idNo: '', capacity: '', location: '', condition: '', maintDate: '', nextDueDate: '' },
   { srNo: '6.', type: '', idNo: '', capacity: '', location: '', condition: '', maintDate: '', nextDueDate: '' },
   { srNo: '7.', type: '', idNo: '', capacity: '', location: '', condition: '', maintDate: '', nextDueDate: '' },
@@ -25,6 +25,7 @@ const FireFightingRecord = () => {
   const [rows, setRows] = useState(createInitialRows);
   const [checkedBy, setCheckedBy] = useState('');
   const [verifiedBy, setVerifiedBy] = useState('');
+  const [issueDate, setIssueDate] = useState('');
   const [isPreview, setIsPreview] = useState(() => searchParams.get('mode') === 'preview');
   const [savedNotice, setSavedNotice] = useState('');
 
@@ -37,6 +38,7 @@ const FireFightingRecord = () => {
         if (Array.isArray(found.rows) && found.rows.length === 9) setRows(found.rows);
         if (found.checkedBy !== undefined) setCheckedBy(found.checkedBy);
         if (found.verifiedBy !== undefined) setVerifiedBy(found.verifiedBy);
+        if (found.issueDate !== undefined) setIssueDate(found.issueDate);
       }
     }
   }, [searchParams]);
@@ -51,7 +53,8 @@ const FireFightingRecord = () => {
       title: `Fire Fighting Record (${new Date().toLocaleDateString()})`,
       rows,
       checkedBy,
-      verifiedBy
+      verifiedBy,
+      issueDate
     });
     setRecordId(savedId);
     setSavedNotice('Fire Fighting Record saved successfully!');
@@ -226,7 +229,31 @@ const FireFightingRecord = () => {
               </tr>
               <tr>
                 <td style={{ border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>Issue Date</td>
-                <td style={{ border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>01/09/2018</td>
+                <td style={{ border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>
+                  {isPreview ? (
+                    issueDate
+                  ) : (
+                    <input
+                      type="date"
+                      value={(() => {
+                        const v = String(issueDate || '').trim();
+                        if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+                        const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+                        return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+                      })()}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (!v) {
+                          setIssueDate('');
+                          return;
+                        }
+                        const [y, m, d] = v.split('-');
+                        setIssueDate(`${d}/${m}/${y}`);
+                      }}
+                      style={{ width: '100%', border: 'none', outline: 'none', fontFamily: 'inherit', fontSize: '0.68rem', background: 'transparent' }}
+                    />
+                  )}
+                </td>
               </tr>
               <tr>
                 <td style={{ border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>Format No.</td>
@@ -279,12 +306,34 @@ const FireFightingRecord = () => {
                   <td style={{ border: '1px solid #555555', textAlign: 'center', padding: '3px 2px', verticalAlign: 'middle' }}>{row.srNo}</td>
                   {['type', 'idNo', 'capacity', 'location', 'condition', 'maintDate', 'nextDueDate'].map((field) => (
                     <td key={field} style={{ border: '1px solid #555555', padding: '2px 3px', textAlign: 'center', verticalAlign: 'middle' }}>
-                      <AutoWrapCell
-                        value={row[field]}
-                        isPreview={isPreview}
-                        fontSize="0.72rem"
-                        onChange={(val) => handleCellChange(idx, field, val)}
-                      />
+                      {!isPreview && (field === 'maintDate' || field === 'nextDueDate') ? (
+                        <input
+                          type="date"
+                          value={(() => {
+                            const v = String(row[field] || '').trim();
+                            if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+                            const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+                            return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+                          })()}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            if (!v) {
+                              handleCellChange(idx, field, '');
+                              return;
+                            }
+                            const [y, m, d] = v.split('-');
+                            handleCellChange(idx, field, `${d}/${m}/${y}`);
+                          }}
+                          style={{ width: '100%', border: 'none', outline: 'none', fontFamily: 'inherit', fontSize: '0.68rem', background: 'transparent', textAlign: 'center' }}
+                        />
+                      ) : (
+                        <AutoWrapCell
+                          value={row[field]}
+                          isPreview={isPreview}
+                          fontSize="0.72rem"
+                          onChange={(val) => handleCellChange(idx, field, val)}
+                        />
+                      )}
                     </td>
                   ))}
                 </tr>

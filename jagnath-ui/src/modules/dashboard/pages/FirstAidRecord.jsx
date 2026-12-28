@@ -283,12 +283,48 @@ const FirstAidRecord = () => {
                   <td style={{ border: '1px solid #555555', textAlign: 'center', padding: '2px' }}>{row.srNo}</td>
                   {['boxNo', 'medicine', 'location', 'maintDate', 'nextDueDate'].map((field) => (
                     <td key={field} style={{ border: '1px solid #555555', padding: '2px 3px', textAlign: 'center', verticalAlign: 'middle' }}>
-                      <AutoWrapCell
-                        value={row[field]}
-                        isPreview={isPreview}
-                        fontSize="0.7rem"
-                        onChange={(val) => handleCellChange(idx, field, val)}
-                      />
+                      {!isPreview && (field === 'maintDate' || field === 'nextDueDate') ? (
+                        <input
+                          type="date"
+                          value={(() => {
+                            const v = String(row[field] || '').trim();
+                            if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+                            const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+                            return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+                          })()}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            if (!v) {
+                              if (field === 'maintDate') {
+                                setRows((prev) => prev.map((r, i) => (i === idx ? { ...r, maintDate: '', nextDueDate: '' } : r)));
+                              } else {
+                                handleCellChange(idx, field, '');
+                              }
+                              return;
+                            }
+                            const [y, m, d] = v.split('-');
+                            const formatted = `${d}/${m}/${y}`;
+                            if (field === 'maintDate') {
+                              const dt = new Date(Number(y), Number(m) - 1, Number(d));
+                              dt.setMonth(dt.getMonth() + 4);
+                              const ny = dt.getFullYear();
+                              const nm = String(dt.getMonth() + 1).padStart(2, '0');
+                              const nd = String(dt.getDate()).padStart(2, '0');
+                              setRows((prev) => prev.map((r, i) => (i === idx ? { ...r, maintDate: formatted, nextDueDate: `${nd}/${nm}/${ny}` } : r)));
+                            } else {
+                              handleCellChange(idx, field, formatted);
+                            }
+                          }}
+                          style={{ width: '100%', border: 'none', outline: 'none', fontFamily: 'inherit', fontSize: '0.68rem', background: 'transparent', textAlign: 'center' }}
+                        />
+                      ) : (
+                        <AutoWrapCell
+                          value={row[field]}
+                          isPreview={isPreview}
+                          fontSize="0.7rem"
+                          onChange={(val) => handleCellChange(idx, field, val)}
+                        />
+                      )}
                     </td>
                   ))}
                   {['jan', 'apr', 'jul', 'oct'].map((mField) => (

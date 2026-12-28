@@ -20,8 +20,13 @@ const EnvironmentRecord = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [recordId, setRecordId] = useState(() => searchParams.get('id') || null);
+  const [recordId2, setRecordId2] = useState(null);
+  const [editingLab, setEditingLab] = useState(null);
+  const isEditingSingle = !!searchParams.get('id');
   const [month, setMonth] = useState('');
   const [rows, setRows] = useState(createEmptyRows);
+  const [month2, setMonth2] = useState('');
+  const [rows2, setRows2] = useState(createEmptyRows);
   const [isPreview, setIsPreview] = useState(() => searchParams.get('mode') === 'preview');
   const [savedNotice, setSavedNotice] = useState('');
 
@@ -31,8 +36,11 @@ const EnvironmentRecord = () => {
       const found = getSavedRecords('env').find((r) => r.id === idParam);
       if (found) {
         setRecordId(found.id);
+        setEditingLab(found.lab || 'Dry');
         if (found.month !== undefined) setMonth(found.month);
         if (Array.isArray(found.rows) && found.rows.length === 31) setRows(found.rows);
+        if (found.month2 !== undefined) setMonth2(found.month2);
+        if (Array.isArray(found.rows2) && found.rows2.length === 31) setRows2(found.rows2);
       }
     }
   }, [searchParams]);
@@ -43,22 +51,57 @@ const EnvironmentRecord = () => {
     );
   };
 
+  const handleCellChange2 = (index, field, value) => {
+    setRows2((prev) =>
+      prev.map((row, i) => (i === index ? { ...row, [field]: value } : row))
+    );
+  };
+
   const handleSave = () => {
-    const savedId = saveFormRecord('env', {
-      id: recordId,
-      title: month ? `Environment Record — ${month}` : `Environment Record (${new Date().toLocaleDateString()})`,
+    const now = Date.now();
+    const today = new Date().toLocaleDateString();
+
+    if (isEditingSingle) {
+      const lab = editingLab || 'Dry';
+      const savedId = saveFormRecord('env', {
+        id: recordId,
+        title: `Environment Record | Lab - ${lab}${month ? ` | ${month}` : ''} | ${today}`,
+        lab,
+        month,
+        rows
+      });
+      setRecordId(savedId);
+      setSavedNotice('Environment Record saved successfully!');
+      setTimeout(() => setSavedNotice(''), 3000);
+      return;
+    }
+
+    const savedId1 = saveFormRecord('env', {
+      id: recordId || `env_dry_${now}`,
+      title: `Environment Record | Lab - Dry${month ? ` | ${month}` : ''} | ${today}`,
+      lab: 'Dry',
       month,
       rows
     });
-    setRecordId(savedId);
-    setSavedNotice('Environment Record saved successfully!');
+    const savedId2 = saveFormRecord('env', {
+      id: recordId2 || `env_wet_${now + 1}`,
+      title: `Environment Record | Lab - Wet${month2 ? ` | ${month2}` : ''} | ${today}`,
+      lab: 'Wet',
+      month: month2,
+      rows: rows2
+    });
+    setRecordId(savedId1);
+    setRecordId2(savedId2);
+    setSavedNotice('Both Environment Records saved separately!');
     setTimeout(() => setSavedNotice(''), 3000);
   };
 
   const handleReset = () => {
-    if (window.confirm('Clear all 31 rows and Month?')) {
+    if (window.confirm('Clear all 31 rows and Month for both forms?')) {
       setMonth('');
       setRows(createEmptyRows());
+      setMonth2('');
+      setRows2(createEmptyRows());
       localStorage.removeItem(STORAGE_KEY);
     }
   };
@@ -85,11 +128,26 @@ const EnvironmentRecord = () => {
           @page { size: A4 portrait; margin: 0; }
           body * { visibility: hidden; }
           .env-record-sheet, .env-record-sheet * { visibility: visible; }
-          .env-record-sheet {
+          .env-sheets-grid {
             position: absolute;
             left: 0;
             top: 0;
             width: 210mm !important;
+            display: block !important;
+          }
+          .env-sheet-wrapper {
+            page-break-after: always;
+            break-after: page;
+          }
+          .env-sheet-wrapper:last-child {
+            page-break-after: auto;
+            break-after: auto;
+          }
+          .env-record-sheet {
+            position: static;
+            width: 210mm !important;
+            max-width: none !important;
+            zoom: 1 !important;
             min-height: 288mm !important;
             margin: 0 !important;
             box-shadow: none !important;
@@ -180,13 +238,26 @@ const EnvironmentRecord = () => {
         </div>
       </div>
 
-      {/* Official A4 Document Sheet (6.3 F-01) */}
-      <div
-        className="env-record-sheet"
-        style={{
-          width: '210mm',
-          minHeight: '288mm',
-          margin: '0 auto',
+      {/* Side-by-Side A4 Document Sheets (Form 1 & Form 2) */}
+      <div className="env-sheets-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '1.25rem', alignItems: 'start', width: '100%', paddingBottom: '1rem' }}>
+        {(isEditingSingle
+          ? [{ label: `Lab - ${editingLab || 'Dry'}`, labName: `Lab - ${editingLab || 'Dry'}`, sheetMonth: month, setSheetMonth: setMonth, sheetRows: rows, onCellChange: handleCellChange }]
+          : [
+              { label: 'Form 1', labName: 'Lab - Dry', sheetMonth: month, setSheetMonth: setMonth, sheetRows: rows, onCellChange: handleCellChange },
+              { label: 'Form 2', labName: 'Lab - Wet', sheetMonth: month2, setSheetMonth: setMonth2, sheetRows: rows2, onCellChange: handleCellChange2 }
+            ]
+        ).map(({ label, labName, sheetMonth, setSheetMonth, sheetRows, onCellChange }) => (
+          <div key={label} className="env-sheet-wrapper" style={{ minWidth: 0 }}>
+            <div className="no-print" style={{ textAlign: 'center', fontWeight: 700, fontSize: '0.9rem', color: '#334155', marginBottom: '0.5rem' }}>
+              {label}
+            </div>
+            <div
+              className="env-record-sheet"
+              style={{
+                width: '100%',
+                maxWidth: '210mm',
+                minHeight: '288mm',
+                margin: '0 auto',
           padding: '8mm 12mm',
           boxSizing: 'border-box',
           backgroundColor: '#ffffff',
@@ -242,18 +313,21 @@ const EnvironmentRecord = () => {
 
           {/* 3. Acceptable Condition & Month */}
           <div style={{ fontSize: '0.78rem', fontWeight: 'bold', lineHeight: 1.45, marginBottom: '6px', borderBottom: '1px solid #555555', paddingBottom: '4px' }}>
-            <div>Acceptable Condition &nbsp;&nbsp;&nbsp;&nbsp;:</div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>Acceptable Condition &nbsp;&nbsp;&nbsp;&nbsp;:</span>
+              <span style={{ minWidth: '190px' }}>{labName}</span>
+            </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span>Temperature &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: &nbsp; 25 °C ± 2° C</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minWidth: '190px' }}>
                 <span>Month &nbsp;&nbsp;&nbsp;&nbsp;:</span>
                 {isPreview ? (
-                  <span style={{ fontWeight: 'normal' }}>{month}</span>
+                  <span style={{ fontWeight: 'normal' }}>{sheetMonth}</span>
                 ) : (
                   <input
                     type="text"
-                    value={month}
-                    onChange={(e) => setMonth(e.target.value)}
+                    value={sheetMonth}
+                    onChange={(e) => setSheetMonth(e.target.value)}
                     placeholder="e.g. December 2026"
                     style={{ border: 'none', borderBottom: '1px dashed #94a3b8', fontFamily: 'inherit', fontSize: '0.78rem', width: '120px', outline: 'none', background: 'transparent' }}
                   />
@@ -288,7 +362,7 @@ const EnvironmentRecord = () => {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, idx) => (
+              {sheetRows.map((row, idx) => (
                 <tr key={row.day} style={{ height: '19px' }}>
                   <td style={{ border: '1px solid #555555', textAlign: 'center', padding: '1px 2px' }}>{row.day}.</td>
                   {['temp1030', 'temp530', 'hum1030', 'hum530', 'signature'].map((field) => (
@@ -297,7 +371,7 @@ const EnvironmentRecord = () => {
                         value={row[field]}
                         isPreview={isPreview}
                         fontSize="0.72rem"
-                        onChange={(val) => handleCellChange(idx, field, val)}
+                        onChange={(val) => onCellChange(idx, field, val)}
                       />
                     </td>
                   ))}
@@ -328,6 +402,9 @@ const EnvironmentRecord = () => {
             </tbody>
           </table>
         </div>
+      </div>
+          </div>
+        ))}
       </div>
     </div>
   );

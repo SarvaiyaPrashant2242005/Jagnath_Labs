@@ -1722,8 +1722,8 @@ const TestRequestForm = () => {
       {/* Main Split Screen Area (Screen Only) */}
       <div className="premium-ui-form test-request-split-container hide-on-print" style={{ display: 'flex', gap: '2rem', alignItems: 'flex-start' }}>
 
-        {/* Left Column: Form Inputs (Half Screen / 50%) */}
-        <div style={{ flex: showLivePreview ? '1 1 50%' : '1 1 100%', minWidth: '0', display: 'flex', flexDirection: 'column', gap: '2rem', transition: 'all 0.2s ease' }}>
+        {/* Left Column: Form Inputs (70%) */}
+        <div style={{ flex: showLivePreview ? '1 1 70%' : '1 1 100%', minWidth: '0', display: 'flex', flexDirection: 'column', gap: '2rem', transition: 'all 0.2s ease' }}>
 
           {/* General Information Card */}
           <div className="test-request-form-card" style={{ background: '#ffffff', borderRadius: '16px', padding: '2rem', boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.05)', border: '1px solid #f1f5f9' }}>
@@ -1941,28 +1941,6 @@ const TestRequestForm = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                 <label style={{ fontSize: '0.9rem', fontWeight: 600, color: '#334155' }}>Date of Collection</label>
                 <input type="date" name="dateOfCollection" value={formData.dateOfCollection} onChange={handleChange} className="premium-input" />
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-                <label style={{ fontSize: '0.9rem', fontWeight: 600, color: '#334155' }}>Industry Type</label>
-                <select
-                  name="industryType"
-                  value={formData.industryType}
-                  onChange={handleChange}
-                  className="premium-input"
-                  style={{
-                    backgroundColor: '#ffffff',
-                    color: formData.industryType ? '#0f172a' : '#94a3b8',
-                    cursor: 'pointer'
-                  }}
-                >
-                  <option value="" style={{ color: '#94a3b8' }}>Select Industry Type</option>
-                  {Object.values(INDUSTRY_TYPES).map(type => (
-                    <option key={type} value={type} style={{ color: '#0f172a' }}>
-                      {INDUSTRY_LABELS[type]}
-                    </option>
-                  ))}
-                </select>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
@@ -3157,20 +3135,21 @@ const TestRequestForm = () => {
           </div>
         </div>
 
-        {/* Right Column: Sticky Live Preview Simulator (Half Screen / 50%) */}
+        {/* Right Column: Sticky Live Preview Simulator (30%) */}
         {showLivePreview && (
           <div className="live-preview-container hide-on-mobile" style={{
-            flex: '1 1 50%',
+            flex: '1 1 30%',
             minWidth: '0',
             position: 'sticky',
             top: '24px',
-            maxHeight: 'calc(100vh - 48px)',
             overflowY: 'auto',
+            overflowX: 'hidden',
             background: '#f8fafc',
             borderRadius: '16px',
             padding: '1rem',
             border: '1px solid #e2e8f0',
-            boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.02)'
+            boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.02)',
+            zoom: 0.55
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', paddingBottom: '0.5rem', borderBottom: '1px solid #cbd5e1' }}>
               <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Live Document Preview</span>

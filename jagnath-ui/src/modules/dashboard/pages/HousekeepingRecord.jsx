@@ -341,7 +341,17 @@ const HousekeepingRecord = () => {
                     <td style={{ border: '1px solid #555555', textAlign: 'center', padding: '2px' }}>{item.srNo}</td>
                     <td style={{ border: '1px solid #555555', padding: '2px 5px' }}>{item.text}</td>
                     {['observation', 'remarks'].map((field) => (
-                      <td key={field} style={{ border: '1px solid #555555', padding: '1px 3px' }}>
+                      <td
+                        key={field}
+                        onClick={() => {
+                          if (field === 'remarks' && !isPreview) {
+                            const cur = checklist[idx]?.remarks || '';
+                            if (!cur) handleChecklistChange(idx, 'remarks', 'Satisfactory');
+                            else if (cur === 'Satisfactory') handleChecklistChange(idx, 'remarks', '');
+                          }
+                        }}
+                        style={{ border: '1px solid #555555', padding: '1px 3px', cursor: field === 'remarks' && !isPreview ? 'pointer' : 'default' }}
+                      >
                         <AutoWrapCell
                           value={checklist[idx]?.[field] || ''}
                           isPreview={isPreview}
@@ -368,7 +378,17 @@ const HousekeepingRecord = () => {
                       <td style={{ border: '1px solid #555555', textAlign: 'center', padding: '2px' }}>{item.srNo}</td>
                       <td style={{ border: '1px solid #555555', padding: '2px 5px', lineHeight: 1.2 }}>{item.text}</td>
                       {['observation', 'remarks'].map((field) => (
-                        <td key={field} style={{ border: '1px solid #555555', padding: '1px 3px' }}>
+                        <td
+                          key={field}
+                          onClick={() => {
+                            if (field === 'remarks' && !isPreview) {
+                              const cur = checklist[idx]?.remarks || '';
+                              if (!cur) handleChecklistChange(idx, 'remarks', 'Satisfactory');
+                              else if (cur === 'Satisfactory') handleChecklistChange(idx, 'remarks', '');
+                            }
+                          }}
+                          style={{ border: '1px solid #555555', padding: '1px 3px', cursor: field === 'remarks' && !isPreview ? 'pointer' : 'default' }}
+                        >
                           {isPreview ? (
                             <span>{checklist[idx]?.[field]}</span>
                           ) : (
