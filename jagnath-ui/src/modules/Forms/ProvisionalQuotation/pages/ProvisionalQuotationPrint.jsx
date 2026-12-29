@@ -31,6 +31,7 @@ import {
 } from '../utils/quotationCalculation.utils';
 
 import '../styles/provisionalQuotationPrint.css';
+import '../styles/generalTestingPrint.css';
 
 const formatDisplayDate = (dateStr) => {
   if (!dateStr) return '';

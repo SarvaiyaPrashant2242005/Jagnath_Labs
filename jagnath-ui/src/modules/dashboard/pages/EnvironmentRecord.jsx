@@ -38,9 +38,9 @@ const EnvironmentRecord = () => {
         setRecordId(found.id);
         setEditingLab(found.lab || 'Dry');
         if (found.month !== undefined) setMonth(found.month);
-        if (Array.isArray(found.rows) && found.rows.length === 31) setRows(found.rows);
+        if (Array.isArray(found.rows) && found.rows.length > 0) setRows(found.rows);
         if (found.month2 !== undefined) setMonth2(found.month2);
-        if (Array.isArray(found.rows2) && found.rows2.length === 31) setRows2(found.rows2);
+        if (Array.isArray(found.rows2) && found.rows2.length > 0) setRows2(found.rows2);
       }
     }
   }, [searchParams]);
@@ -241,12 +241,12 @@ const EnvironmentRecord = () => {
       {/* Side-by-Side A4 Document Sheets (Form 1 & Form 2) */}
       <div className="env-sheets-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '1.25rem', alignItems: 'start', width: '100%', paddingBottom: '1rem' }}>
         {(isEditingSingle
-          ? [{ label: `Lab - ${editingLab || 'Dry'}`, labName: `Lab - ${editingLab || 'Dry'}`, sheetMonth: month, setSheetMonth: setMonth, sheetRows: rows, onCellChange: handleCellChange }]
+          ? [{ label: `Lab - ${editingLab || 'Dry'}`, labName: `Lab - ${editingLab || 'Dry'}`, sheetMonth: month, setSheetMonth: setMonth, sheetRows: rows, setSheetRows: setRows, onCellChange: handleCellChange }]
           : [
-              { label: 'Form 1', labName: 'Lab - Dry', sheetMonth: month, setSheetMonth: setMonth, sheetRows: rows, onCellChange: handleCellChange },
-              { label: 'Form 2', labName: 'Lab - Wet', sheetMonth: month2, setSheetMonth: setMonth2, sheetRows: rows2, onCellChange: handleCellChange2 }
+              { label: 'Form 1', labName: 'Lab - Dry', sheetMonth: month, setSheetMonth: setMonth, sheetRows: rows, setSheetRows: setRows, onCellChange: handleCellChange },
+              { label: 'Form 2', labName: 'Lab - Wet', sheetMonth: month2, setSheetMonth: setMonth2, sheetRows: rows2, setSheetRows: setRows2, onCellChange: handleCellChange2 }
             ]
-        ).map(({ label, labName, sheetMonth, setSheetMonth, sheetRows, onCellChange }) => (
+        ).map(({ label, labName, sheetMonth, setSheetMonth, sheetRows, setSheetRows, onCellChange }) => (
           <div key={label} className="env-sheet-wrapper" style={{ minWidth: 0 }}>
             <div className="no-print" style={{ textAlign: 'center', fontWeight: 700, fontSize: '0.9rem', color: '#334155', marginBottom: '0.5rem' }}>
               {label}
@@ -325,11 +325,33 @@ const EnvironmentRecord = () => {
                   <span style={{ fontWeight: 'normal' }}>{sheetMonth}</span>
                 ) : (
                   <input
-                    type="text"
-                    value={sheetMonth}
-                    onChange={(e) => setSheetMonth(e.target.value)}
-                    placeholder="e.g. December 2026"
-                    style={{ border: 'none', borderBottom: '1px dashed #94a3b8', fontFamily: 'inherit', fontSize: '0.78rem', width: '120px', outline: 'none', background: 'transparent' }}
+                    type="date"
+                    value={(() => {
+                      const v = String(sheetMonth || '').trim();
+                      if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+                      const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+                      return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+                    })()}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (!val) {
+                        setSheetMonth('');
+                        setSheetRows(createEmptyRows());
+                        return;
+                      }
+                      const [y, m, d] = val.split('-').map(Number);
+                      setSheetMonth(`${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`);
+                      const daysInMonth = new Date(y, m, 0).getDate();
+                      setSheetRows((prev) =>
+                        Array.from({ length: daysInMonth }, (_, i) => {
+                          const existing = prev[i];
+                          return existing
+                            ? { ...existing, day: i + 1 }
+                            : { day: i + 1, temp1030: '', temp530: '', hum1030: '', hum530: '', signature: '' };
+                        })
+                      );
+                    }}
+                    style={{ border: 'none', borderBottom: '1px dashed #94a3b8', fontFamily: 'inherit', fontSize: '0.78rem', width: '130px', outline: 'none', background: 'transparent' }}
                   />
                 )}
               </span>

@@ -145,14 +145,21 @@ export const GeneralTestingDocument = ({
     revNo = '00',
     quotationDate = new Date().toISOString().split('T')[0],
     validTillText = '1 Month from quotation date',
-    client = {},
-    labProfile = {},
-    lineItems = [],
-    notes = {},
-    sections = [],
-    signature = {},
+    client: rawClient,
+    labProfile: rawLabProfile,
+    lineItems: rawLineItems,
+    notes: rawNotes,
+    sections: rawSections,
+    signature: rawSignature,
     watermarkEnabled = true,
-  } = data;
+  } = data || {};
+
+  const client = rawClient || {};
+  const labProfile = rawLabProfile || {};
+  const lineItems = Array.isArray(rawLineItems) ? rawLineItems : [];
+  const notes = rawNotes || {};
+  const sections = Array.isArray(rawSections) ? rawSections : [];
+  const signature = rawSignature || {};
 
   const activeQuotationNo = quotationNo || quotationNumber || 'AAPL/Q/2305000126/2026-27';
 
