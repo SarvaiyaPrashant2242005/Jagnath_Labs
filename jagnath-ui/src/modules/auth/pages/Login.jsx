@@ -206,6 +206,11 @@ const Login = ({ onLoginSuccess, onNavigate }) => {
           onLoginSuccess(authenticatedUserData, typeKey);
         }
         window.location.hash = '#/nabl-technical';
+      } else if (typeKey === 'nabl_quality') {
+        if (onLoginSuccess) {
+          onLoginSuccess(authenticatedUserData, typeKey);
+        }
+        window.location.hash = '#/nabl-quality';
       } else if (onLoginSuccess) {
         onLoginSuccess(authenticatedUserData, typeKey);
       } else {
@@ -708,7 +713,7 @@ const Login = ({ onLoginSuccess, onNavigate }) => {
               {!nablSubStep ? (
                 <button
                   type="button"
-                  onClick={() => setNablSubStep(true)}
+                  onClick={() => handleSelectLoginType('nabl_quality')}
                   style={{
                     display: 'flex',
                     alignItems: 'center',

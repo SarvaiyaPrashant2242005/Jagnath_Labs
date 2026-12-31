@@ -154,7 +154,17 @@ export const GeneralTestingDocument = ({
     watermarkEnabled = true,
   } = data || {};
 
-  const client = rawClient || {};
+  const client = (rawClient && Object.keys(rawClient).length > 0) ? rawClient : {
+    companyName: data?.clientCompanyName || data?.clientName || data?.companyName || '',
+    contactPerson: data?.clientContactPerson || data?.contactPerson || '',
+    contactNo: data?.clientContactNo || data?.clientPhone || data?.contactNo || '',
+    email: data?.clientEmail || data?.email || '',
+    gstNo: data?.clientGstNo || data?.gstNo || '',
+    udyamNo: data?.clientUdyamNo || data?.udyamNo || '',
+    workOrderNo: data?.workOrderNo || '',
+    workOrderDate: data?.workOrderDate || '',
+    address: data?.clientAddress || data?.address || ''
+  };
   const labProfile = rawLabProfile || {};
   const lineItems = Array.isArray(rawLineItems) ? rawLineItems : [];
   const notes = rawNotes || {};

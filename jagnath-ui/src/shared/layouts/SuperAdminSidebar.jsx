@@ -1,12 +1,14 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { FaChartPie, FaBuilding, FaUserShield, FaUserCircle, FaTimes, FaShieldAlt } from 'react-icons/fa';
+import { Link, useLocation } from 'react-router-dom';
+import { FaChartPie, FaBuilding, FaUserShield, FaUserCircle, FaTimes, FaShieldAlt, FaClipboardList } from 'react-icons/fa';
 
 /**
  * @component SuperAdminSidebar
  * @description Sidebar navigation dedicated strictly for Super Admin.
  */
 const SuperAdminSidebar = ({ activeTab, onTabChange, sidebarRef, isOpen = true, onCloseMobile }) => {
+  const location = useLocation();
+  const isNablMode = location.pathname.startsWith('/nabl-');
   const handleItemClick = () => {
     if (onCloseMobile) {
       onCloseMobile();
@@ -193,6 +195,35 @@ const SuperAdminSidebar = ({ activeTab, onTabChange, sidebarRef, isOpen = true, 
 
           {/* Super Admin Nav Menu */}
           <nav className="sidebar-menu" style={{ marginTop: '0.75rem' }}>
+            {isNablMode ? (
+              <>
+                <div className="menu-group">
+                  <Link
+                    to="/nabl-quality"
+                    className={`menu-item ${location.pathname.startsWith('/nabl-quality') ? 'active' : ''}`}
+                    onClick={handleItemClick}
+                  >
+                    <div className="menu-item-left" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <FaShieldAlt className="menu-icon" />
+                      <span>NABL Quality</span>
+                    </div>
+                  </Link>
+                </div>
+                <div className="menu-group">
+                  <Link
+                    to="/nabl-technical"
+                    className={`menu-item ${location.pathname.startsWith('/nabl-technical') ? 'active' : ''}`}
+                    onClick={handleItemClick}
+                  >
+                    <div className="menu-item-left" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <FaClipboardList className="menu-icon" />
+                      <span>NABL Technical</span>
+                    </div>
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
             <div className="menu-label" style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.68rem', paddingLeft: '1rem', marginBottom: '0.5rem' }}>MANAGEMENT</div>
 
             {/* 1. Super Admin Dashboard */}
@@ -252,6 +283,8 @@ const SuperAdminSidebar = ({ activeTab, onTabChange, sidebarRef, isOpen = true, 
                 </div>
               </Link>
             </div>
+              </>
+            )}
           </nav>
         </div>
       </aside>

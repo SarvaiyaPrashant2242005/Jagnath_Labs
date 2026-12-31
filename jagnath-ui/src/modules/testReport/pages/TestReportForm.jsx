@@ -1529,6 +1529,18 @@ const TestReportForm = () => {
             <FaPrint />
             <span>Save & Generate PDF</span>
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              const prevTitle = document.title;
+              document.title = 'Blank_Test_Report_7.8_F-02';
+              setTimeout(() => { window.print(); document.title = prevTitle; }, 100);
+            }}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#f8fafc', color: '#334155', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '0.5rem 1rem', fontWeight: 600, cursor: 'pointer' }}
+          >
+            <FaPrint />
+            <span>Blank Form</span>
+          </button>
         </div>
       </div>
 

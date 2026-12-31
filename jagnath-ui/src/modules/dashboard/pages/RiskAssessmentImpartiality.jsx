@@ -242,6 +242,17 @@ const RiskAssessmentImpartiality = () => {
           </button>
           <button
             type="button"
+            onClick={() => {
+              const prevTitle = document.title;
+              document.title = 'Blank_Risk_Assessment_4.1_F-01';
+              setTimeout(() => { window.print(); document.title = prevTitle; }, 100);
+            }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#f8fafc', color: '#334155', border: '1px solid #cbd5e1', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem' }}
+          >
+            <FaDownload size={12} /> Blank Form
+          </button>
+          <button
+            type="button"
             onClick={() => handlePrintOrPdf(false)}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#0f172a', color: '#ffffff', border: 'none', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem' }}
           >

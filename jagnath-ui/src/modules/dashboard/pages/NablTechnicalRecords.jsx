@@ -62,15 +62,15 @@ const NablTechnicalRecords = () => {
         {/* Breadcrumb + Back */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.82rem', color: '#64748b', flexWrap: 'wrap' }}>
-            <span style={{ cursor: 'pointer', color: '#0d9488', fontWeight: 600 }} onClick={() => navigate('/nabl-technical')}>NABL / Technical</span>
+            <span style={{ cursor: 'pointer', color: '#0d9488', fontWeight: 600 }} onClick={() => navigate(basePath)}>{sectionLabel}</span>
             <FaChevronRight size={10} />
-            <span style={{ cursor: 'pointer', color: '#0d9488', fontWeight: 600 }} onClick={() => navigate(`/nabl-technical/category/${selectedForm.category.id}`)}>{selectedForm.category.formatNo}</span>
+            <span style={{ cursor: 'pointer', color: '#0d9488', fontWeight: 600 }} onClick={() => navigate(`${basePath}/category/${selectedForm.category.id}`)}>{selectedForm.category.formatNo}</span>
             <FaChevronRight size={10} />
             <span style={{ fontWeight: 700, color: '#0f172a' }}>{selectedForm.title}</span>
           </div>
           <button
             type="button"
-            onClick={() => navigate(`/nabl-technical/category/${selectedForm.category.id}`)}
+            onClick={() => navigate(`${basePath}/category/${selectedForm.category.id}`)}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '0.4rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', color: '#334155' }}
           >
             <FaArrowLeft size={11} /> Back
@@ -172,7 +172,7 @@ const NablTechnicalRecords = () => {
           </div>
           <button
             type="button"
-            onClick={() => navigate('/nabl-technical')}
+            onClick={() => navigate(basePath)}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '0.4rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', color: '#334155' }}
           >
             <FaArrowLeft size={11} /> Back

@@ -22,22 +22,13 @@ const MODULES = [
     bg: '#f1f5f9'
   },
   {
-    key: 'nabl_technical',
-    label: 'NABL – Technical',
-    description: 'Technical documentation & Clause 6.3 records',
-    route: '/nabl-technical',
-    icon: <FaClipboardCheck size={14} />,
-    color: '#0d9488',
-    bg: '#f0fdfa'
-  },
-  {
-    key: 'nabl_quality',
-    label: 'NABL – Quality',
-    description: 'NABL Quality Management & Assurance',
+    key: 'nabl',
+    label: 'NABL',
+    description: 'NABL Quality & Technical documentation',
     route: '/nabl-quality',
     icon: <FaAward size={14} />,
-    color: '#2563eb',
-    bg: '#eff6ff'
+    color: '#0d9488',
+    bg: '#f0fdfa'
   }
 ];
 
@@ -50,8 +41,8 @@ const GlobalModuleSwitcher = () => {
   const containerRef = useRef(null);
 
   useEffect(() => {
-    if (location.pathname.startsWith('/nabl-technical')) {
-      setActiveKey('nabl_technical');
+    if (location.pathname.startsWith('/nabl-')) {
+      setActiveKey('nabl');
     } else {
       setActiveKey(localStorage.getItem('activeLoginType') || 'general');
     }

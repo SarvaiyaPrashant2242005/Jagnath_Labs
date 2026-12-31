@@ -27,6 +27,7 @@ const FireFightingRecord = () => {
   const [verifiedBy, setVerifiedBy] = useState('');
   const [issueDate, setIssueDate] = useState('');
   const [isPreview, setIsPreview] = useState(() => searchParams.get('mode') === 'preview');
+  const [blankPrintMode, setBlankPrintMode] = useState(false);
   const [savedNotice, setSavedNotice] = useState('');
 
   useEffect(() => {
@@ -68,6 +69,17 @@ const FireFightingRecord = () => {
       setVerifiedBy('');
       localStorage.removeItem(STORAGE_KEY);
     }
+  };
+
+  const handleDownloadBlankForm = () => {
+    const prevTitle = document.title;
+    document.title = 'Blank_Fire_Fighting_Record_6.3_F-04';
+    setBlankPrintMode(true);
+    setTimeout(() => {
+      window.print();
+      setBlankPrintMode(false);
+      document.title = prevTitle;
+    }, 150);
   };
 
   const handlePrintOrPdf = (isPdf = false) => {
@@ -176,6 +188,13 @@ const FireFightingRecord = () => {
             style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#059669', color: '#ffffff', border: 'none', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem' }}
           >
             <FaDownload size={12} /> Download PDF
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadBlankForm}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#f8fafc', color: '#334155', border: '1px solid #cbd5e1', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem' }}
+          >
+            <FaDownload size={12} /> Blank Form
           </button>
           <button
             type="button"

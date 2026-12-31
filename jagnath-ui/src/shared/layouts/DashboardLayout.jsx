@@ -31,7 +31,7 @@ const DashboardLayout = ({ children }) => {
   };
 
   const activeTab = getActiveTabFromPath(location.pathname);
-  const hideSidebarForTechnical = location.pathname.startsWith('/nabl-technical') || location.pathname.startsWith('/nabl-quality');
+  const hideSidebarForTechnical = false;
   
   // Responsive sidebar open state: closed by default on mobile/tablets
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth > 991);

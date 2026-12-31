@@ -28,6 +28,7 @@ const EnvironmentRecord = () => {
   const [month2, setMonth2] = useState('');
   const [rows2, setRows2] = useState(createEmptyRows);
   const [isPreview, setIsPreview] = useState(() => searchParams.get('mode') === 'preview');
+  const [blankPrintMode, setBlankPrintMode] = useState(false);
   const [savedNotice, setSavedNotice] = useState('');
 
   useEffect(() => {
@@ -104,6 +105,17 @@ const EnvironmentRecord = () => {
       setRows2(createEmptyRows());
       localStorage.removeItem(STORAGE_KEY);
     }
+  };
+
+  const handleDownloadBlankForm = () => {
+    const prevTitle = document.title;
+    document.title = 'Blank_Environment_Record_6.3_F-01';
+    setBlankPrintMode(true);
+    setTimeout(() => {
+      window.print();
+      setBlankPrintMode(false);
+      document.title = prevTitle;
+    }, 150);
   };
 
   const handlePrintOrPdf = (isPdf = false) => {
@@ -230,6 +242,13 @@ const EnvironmentRecord = () => {
           </button>
           <button
             type="button"
+            onClick={handleDownloadBlankForm}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#f8fafc', color: '#334155', border: '1px solid #cbd5e1', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem' }}
+          >
+            <FaDownload size={12} /> Blank Form
+          </button>
+          <button
+            type="button"
             onClick={() => handlePrintOrPdf(false)}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#0f172a', color: '#ffffff', border: 'none', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem' }}
           >
@@ -321,8 +340,8 @@ const EnvironmentRecord = () => {
               <span>Temperature &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: &nbsp; 25 °C ± 2° C</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minWidth: '190px' }}>
                 <span>Month &nbsp;&nbsp;&nbsp;&nbsp;:</span>
-                {isPreview ? (
-                  <span style={{ fontWeight: 'normal' }}>{sheetMonth}</span>
+                {isPreview || blankPrintMode ? (
+                  <span style={{ fontWeight: 'normal' }}>{blankPrintMode ? '' : sheetMonth}</span>
                 ) : (
                   <input
                     type="date"
@@ -390,8 +409,8 @@ const EnvironmentRecord = () => {
                   {['temp1030', 'temp530', 'hum1030', 'hum530', 'signature'].map((field) => (
                     <td key={field} style={{ border: '1px solid #555555', padding: '0 3px', textAlign: 'center' }}>
                       <AutoWrapCell
-                        value={row[field]}
-                        isPreview={isPreview}
+                        value={blankPrintMode ? '' : row[field]}
+                        isPreview={isPreview || blankPrintMode}
                         fontSize="0.72rem"
                         onChange={(val) => onCellChange(idx, field, val)}
                       />

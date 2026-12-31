@@ -75,9 +75,14 @@ export const GeneralTestingQuotationForm = ({ quotationId = null }) => {
             existing = await fetchQuotationByIdFromApi(quotationId);
           }
           if (existing) {
+            const defaults = createInitialGeneralTestingData(masters.company || {});
             setFormData({
-              ...createInitialGeneralTestingData(masters.company || {}),
+              ...defaults,
               ...existing,
+              client: existing.client || defaults.client,
+              labProfile: existing.labProfile || defaults.labProfile,
+              notes: existing.notes || defaults.notes,
+              signature: existing.signature || defaults.signature,
               quotationType: 'general_testing',
               lineItems: (existing.lineItems || []).map(calculatePricingRow),
               sections: Array.isArray(existing.sections) && existing.sections.length > 0

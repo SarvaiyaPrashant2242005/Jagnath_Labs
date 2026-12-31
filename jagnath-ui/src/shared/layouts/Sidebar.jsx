@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   FaChartPie, FaBuilding, FaUserFriends, FaTags, FaSlidersH,
   FaClipboardList, FaFileAlt, FaFileInvoiceDollar,
@@ -12,6 +12,8 @@ import {
  * @description Accordion sidebar navigation with responsive mobile drawer support and full-width Jagnath Lab Logo.
  */
 const Sidebar = ({ activeTab, onTabChange, onNewRequest, sidebarRef, isOpen = true, onCloseMobile }) => {
+  const location = useLocation();
+  const isNablMode = location.pathname.startsWith('/nabl-');
   const [openGroup, setOpenGroup] = useState(null);
 
   // Auto-expand group containing the active tab
@@ -285,6 +287,35 @@ const Sidebar = ({ activeTab, onTabChange, onNewRequest, sidebarRef, isOpen = tr
 
           {/* Compact Accordion Menu */}
           <nav className="sidebar-menu">
+            {isNablMode ? (
+              <>
+                <div className="menu-group">
+                  <Link
+                    to="/nabl-quality"
+                    className={`menu-item ${location.pathname.startsWith('/nabl-quality') ? 'active' : ''}`}
+                    onClick={() => handleItemClick('nabl-quality')}
+                  >
+                    <div className="menu-item-left" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <FaShieldAlt className="menu-icon" />
+                      <span>NABL Quality</span>
+                    </div>
+                  </Link>
+                </div>
+                <div className="menu-group">
+                  <Link
+                    to="/nabl-technical"
+                    className={`menu-item ${location.pathname.startsWith('/nabl-technical') ? 'active' : ''}`}
+                    onClick={() => handleItemClick('nabl-technical')}
+                  >
+                    <div className="menu-item-left" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <FaClipboardList className="menu-icon" />
+                      <span>NABL Technical</span>
+                    </div>
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
             {/* 1. Dashboard */}
             <div className="menu-group">
               <Link
@@ -398,6 +429,8 @@ const Sidebar = ({ activeTab, onTabChange, onNewRequest, sidebarRef, isOpen = tr
                 </Link>
               </div>
             </div>
+              </>
+            )}
           </nav>
         </div>
       </aside>
