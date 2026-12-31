@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { FaClipboardCheck, FaPlus, FaSearch, FaEye, FaEdit, FaDownload, FaPrint, FaTrash, FaChevronRight, FaArrowLeft } from 'react-icons/fa';
 import { NABL_CATEGORIES, NABL_QUALITY_CATEGORIES, getSavedRecords, deleteFormRecord } from '../services/nablRegistry';
+import ConfirmDialog from '../../../shared/components/ConfirmDialog/ConfirmDialog';
 
 const NablTechnicalRecords = () => {
   const navigate = useNavigate();
@@ -14,6 +15,7 @@ const NablTechnicalRecords = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortOrder, setSortOrder] = useState('newest');
   const [refreshTick, setRefreshTick] = useState(0);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const selectedCategory = useMemo(
     () => categories.find((c) => c.id === categoryId) || null,
@@ -49,9 +51,14 @@ const NablTechnicalRecords = () => {
   }, [selectedForm, searchTerm, sortOrder, refreshTick]);
 
   const handleDelete = (rec) => {
-    if (window.confirm(`Delete "${rec.title || 'this record'}"?`)) {
-      deleteFormRecord(selectedForm.key, rec.id);
+    setDeleteTarget(rec);
+  };
+
+  const confirmDelete = () => {
+    if (deleteTarget) {
+      deleteFormRecord(selectedForm.key, deleteTarget.id);
       setRefreshTick((t) => t + 1);
+      setDeleteTarget(null);
     }
   };
 
@@ -59,6 +66,16 @@ const NablTechnicalRecords = () => {
   if (selectedForm) {
     return (
       <div style={{ padding: '1.5rem 2rem', width: '100%', boxSizing: 'border-box' }}>
+        <ConfirmDialog
+          isOpen={!!deleteTarget}
+          title="Delete Record"
+          message={`Are you sure you want to delete "${deleteTarget?.title || 'this record'}"? This action cannot be undone.`}
+          confirmText="Delete"
+          cancelText="Cancel"
+          variant="danger"
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
         {/* Breadcrumb + Back */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.82rem', color: '#64748b', flexWrap: 'wrap' }}>
@@ -164,6 +181,16 @@ const NablTechnicalRecords = () => {
   if (selectedCategory) {
     return (
       <div style={{ padding: '1.5rem 2rem', width: '100%', boxSizing: 'border-box' }}>
+        <ConfirmDialog
+          isOpen={!!deleteTarget}
+          title="Delete Record"
+          message={`Are you sure you want to delete "${deleteTarget?.title || 'this record'}"? This action cannot be undone.`}
+          confirmText="Delete"
+          cancelText="Cancel"
+          variant="danger"
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.82rem', color: '#64748b' }}>
             <span style={{ cursor: 'pointer', color: '#0d9488', fontWeight: 600 }} onClick={() => navigate('/nabl-technical')}>NABL / Technical</span>
