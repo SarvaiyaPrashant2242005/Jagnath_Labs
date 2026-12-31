@@ -1716,18 +1716,6 @@ const TestRequestForm = () => {
             <FaPrint />
             <span>Save & Generate PDF</span>
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              const prevTitle = document.title;
-              document.title = 'Blank_Test_Request_Form_7.1_F-01';
-              setTimeout(() => { window.print(); document.title = prevTitle; }, 100);
-            }}
-            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#f8fafc', color: '#334155', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '0.5rem 1rem', fontWeight: 600, cursor: 'pointer' }}
-          >
-            <FaPrint />
-            <span>Blank Form</span>
-          </button>
         </div>
       </div>
 
@@ -2318,7 +2306,7 @@ const TestRequestForm = () => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
 
                   {/* Active Locations Tabs Bar */}
-                  {configuredLocations.length > 0 && (
+                  {(selectedLocationSampleId || (configuredLocations.length > 0 && !(configuredLocations.length === 1 && configuredLocations[0] === 'Inlet'))) && (
                     <div style={{
                       background: '#f8fafc',
                       border: '1.5px solid #e2e8f0',
