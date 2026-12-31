@@ -86,47 +86,6 @@ export const NABL_CATEGORIES = [
         border: '#bae6fd'
       }
     ]
-  },
-  {
-    id: '6.2',
-    formatNo: '6.2',
-    title: 'Personnel',
-    description: 'ISO/IEC 17025:2017 Clause 6.2 Personnel Records (6.2 F-01 to 6.2 F-17)',
-    color: '#7c3aed',
-    bg: '#f5f3ff',
-    border: '#ddd6fe',
-    forms: [
-      'Competence Criteria for recruitment',
-      'Existing Staff List',
-      'Competence Level Matrix of Personnel',
-      'Skill Level Matrix of Personnel',
-      'Laboratory Personnel Record',
-      'Induction Training',
-      'Job description',
-      'Training Need identification/Gap Analysis',
-      'Training Calendar',
-      'Office Circular',
-      'Training Record',
-      'Training Effectiveness Evaluation',
-      'Training Effectiveness Evaluation Form',
-      'Training Feedback',
-      'Technical Competence Evaluation Form',
-      'Authorization Record',
-      'Individual Training Record'
-    ].map((title, i) => {
-      const num = String(i + 1).padStart(2, '0');
-      return {
-        key: `nabl_6_2_f_${num}`,
-        title,
-        formatNo: `6.2 F - ${num}`,
-        docNo: `JLT/ 6.2 F-${num}`,
-        route: `/nabl-quality/6-2-f-${num}`,
-        description: `${title} (${`6.2 F-${num}`}).`,
-        color: '#7c3aed',
-        bg: '#f5f3ff',
-        border: '#ddd6fe'
-      };
-    })
   }
 ];
 
