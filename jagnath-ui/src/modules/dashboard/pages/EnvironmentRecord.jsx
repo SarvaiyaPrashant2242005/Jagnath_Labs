@@ -391,8 +391,42 @@ const EnvironmentRecord = () => {
             <thead>
               <tr style={{ backgroundColor: '#e2e8f0', fontWeight: 'bold', textAlign: 'center' }}>
                 <th rowSpan={2} style={{ border: '1px solid #555555', padding: '3px 2px', fontSize: '0.88rem' }}>Date</th>
-                <th colSpan={2} style={{ border: '1px solid #555555', padding: '2px', fontSize: '0.78rem' }}>Temperature (°C)</th>
-                <th colSpan={2} style={{ border: '1px solid #555555', padding: '2px', fontSize: '0.78rem' }}>Humidity (%)</th>
+                <th
+                  colSpan={2}
+                  onClick={() => {
+                    if (isPreview || blankPrintMode) return;
+                    const randTemp = () => (23 + Math.random() * 3.5).toFixed(2);
+                    setSheetRows((prev) =>
+                      prev.map((r) => ({
+                        ...r,
+                        temp1030: String(r.temp1030 || '').trim() ? r.temp1030 : randTemp(),
+                        temp530: String(r.temp530 || '').trim() ? r.temp530 : randTemp()
+                      }))
+                    );
+                  }}
+                  title={isPreview || blankPrintMode ? '' : 'Click to auto-fill Temperature (23.00 - 26.50)'}
+                  style={{ border: '1px solid #555555', padding: '2px', fontSize: '0.78rem', cursor: isPreview || blankPrintMode ? 'default' : 'pointer' }}
+                >
+                  Temperature (°C)
+                </th>
+                <th
+                  colSpan={2}
+                  onClick={() => {
+                    if (isPreview || blankPrintMode) return;
+                    const randHum = () => `${Math.floor(40 + Math.random() * 29)}%`;
+                    setSheetRows((prev) =>
+                      prev.map((r) => ({
+                        ...r,
+                        hum1030: String(r.hum1030 || '').trim() ? r.hum1030 : randHum(),
+                        hum530: String(r.hum530 || '').trim() ? r.hum530 : randHum()
+                      }))
+                    );
+                  }}
+                  title={isPreview || blankPrintMode ? '' : 'Click to auto-fill Humidity (40 - 68)'}
+                  style={{ border: '1px solid #555555', padding: '2px', fontSize: '0.78rem', cursor: isPreview || blankPrintMode ? 'default' : 'pointer' }}
+                >
+                  Humidity (%)
+                </th>
                 <th rowSpan={2} style={{ border: '1px solid #555555', padding: '3px 2px', fontSize: '0.88rem' }}>Signature</th>
               </tr>
               <tr style={{ backgroundColor: '#e2e8f0', fontWeight: 'bold', textAlign: 'center', fontSize: '0.78rem' }}>
@@ -408,12 +442,25 @@ const EnvironmentRecord = () => {
                   <td style={{ border: '1px solid #555555', textAlign: 'center', padding: '1px 2px' }}>{row.day}.</td>
                   {['temp1030', 'temp530', 'hum1030', 'hum530', 'signature'].map((field) => (
                     <td key={field} style={{ border: '1px solid #555555', padding: '0 3px', textAlign: 'center' }}>
-                      <AutoWrapCell
-                        value={blankPrintMode ? '' : row[field]}
-                        isPreview={isPreview || blankPrintMode}
-                        fontSize="0.72rem"
-                        onChange={(val) => onCellChange(idx, field, val)}
-                      />
+                      {isPreview || blankPrintMode ? (
+                        <span style={{ fontSize: '0.72rem' }}>{blankPrintMode ? '' : row[field]}</span>
+                      ) : (
+                        <input
+                          type="text"
+                          value={row[field] || ''}
+                          onChange={(e) => onCellChange(idx, field, e.target.value)}
+                          style={{
+                            width: '100%',
+                            border: 'none',
+                            outline: 'none',
+                            background: 'transparent',
+                            textAlign: 'center',
+                            fontFamily: 'inherit',
+                            fontSize: '0.72rem',
+                            padding: 0
+                          }}
+                        />
+                      )}
                     </td>
                   ))}
                 </tr>

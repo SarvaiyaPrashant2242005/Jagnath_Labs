@@ -153,7 +153,7 @@ const TestReportForm = () => {
   const printRef = useRef();
   const signatureInputRef = useRef();
   const reviewedBySignatureInputRef = useRef();
-  
+
   const [currentCompany, setCurrentCompany] = useState(null);
 
   // Fetch company data for dynamic logo
@@ -459,8 +459,8 @@ const TestReportForm = () => {
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const yy = String(now.getFullYear()).slice(-2);
       const timestampSuffix = String(Date.now()).slice(-5);
-      const generatedNewReportNo = isEditing 
-        ? (formData.reportNumber || prevReport.reportNumber) 
+      const generatedNewReportNo = isEditing
+        ? (formData.reportNumber || prevReport.reportNumber)
         : `JLT01${mm}${yy}RR${timestampSuffix}`;
 
       // 2. Resolve client info
@@ -544,8 +544,8 @@ const TestReportForm = () => {
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const yy = String(now.getFullYear()).slice(-2);
       const timestampSuffix = String(Date.now()).slice(-5);
-      const generatedNewReportNo = isEditing 
-        ? formData.reportNumber 
+      const generatedNewReportNo = isEditing
+        ? formData.reportNumber
         : `JLT01${mm}${yy}RR${timestampSuffix}`;
 
       // 2. Resolve client info
@@ -997,13 +997,13 @@ const TestReportForm = () => {
     // Sync active if duplicating active
     const sourceData = (idxToDup === activeReportIndex)
       ? {
-          formData: { ...formData },
-          parametersList: [...parametersList],
-          selectedTRId,
-          selectedCustomerDirect,
-          selectedConditionSelect,
-          customConditionText
-        }
+        formData: { ...formData },
+        parametersList: [...parametersList],
+        selectedTRId,
+        selectedCustomerDirect,
+        selectedConditionSelect,
+        customConditionText
+      }
       : source;
 
     const nextIdx = sessionReports.length;
@@ -1062,17 +1062,17 @@ const TestReportForm = () => {
     const filteredList = sessionReports.filter((_, idx) => idx !== idxToRemove);
     const updatedList = !isEditing
       ? filteredList.map((rep, idx) => {
-          const seqNo = generateNewReportNumber(idx);
-          const syncRef = !rep.formData?.referenceNo || rep.formData.referenceNo === rep.formData.reportNumber;
-          return {
-            ...rep,
-            formData: {
-              ...rep.formData,
-              reportNumber: seqNo,
-              ...(syncRef ? { referenceNo: seqNo } : {})
-            }
-          };
-        })
+        const seqNo = generateNewReportNumber(idx);
+        const syncRef = !rep.formData?.referenceNo || rep.formData.referenceNo === rep.formData.reportNumber;
+        return {
+          ...rep,
+          formData: {
+            ...rep.formData,
+            reportNumber: seqNo,
+            ...(syncRef ? { referenceNo: seqNo } : {})
+          }
+        };
+      })
       : filteredList;
     let newActiveIdx = activeReportIndex;
     if (idxToRemove === activeReportIndex) {
@@ -1643,7 +1643,8 @@ const TestReportForm = () => {
               )}
             </div>
 
-            {/* Customer & Previous Report Import */}
+            {/* Customer & Previous Report Import + Fetch from Test Request (Side by Side) */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1rem' }}>
               <div
                 style={{
                   background: 'linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%)',
@@ -1695,83 +1696,176 @@ const TestReportForm = () => {
                   }}
                 >
                   <FaUserTie size={13} />
-                  <span>Browse Customers & Past Reports</span>
+                  <span>Browse Customers &amp; Past Reports</span>
                 </button>
               </div>
-          </div>
 
-          {/* Card 2: Report Metadata Information */}
-          <div style={{ background: '#ffffff', borderRadius: '16px', padding: '1.75rem', boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.05)', border: '1px solid #f1f5f9' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem', paddingBottom: '0.75rem', borderBottom: '2px solid #f8fafc' }}>
-              <div style={{ width: '12px', height: '24px', background: 'linear-gradient(to bottom, #10b981, #059669)', borderRadius: '6px' }}></div>
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>Report Metadata & Details</h3>
+              {/* Fetch from Test Request (TRF) */}
+              <div
+                style={{
+                  background: 'linear-gradient(135deg, #eff6ff 0%, #ffffff 100%)',
+                  borderRadius: '12px',
+                  padding: '1.25rem',
+                  border: '1px solid #bfdbfe',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '1rem'
+                }}
+              >
+                <div style={{ flex: '1 1 240px' }}>
+                  <h4 style={{ margin: '0 0 0.25rem 0', fontSize: '0.95rem', fontWeight: 700, color: '#1e40af' }}>
+                    Fetch from Test Request (TRF)
+                  </h4>
+                  <p style={{ margin: 0, fontSize: '0.825rem', color: '#1d4ed8' }}>
+                    Select an existing Test Request Form to auto-fill customer, sample, and parameter details.
+                  </p>
+                </div>
+                <div style={{ flex: '1 1 280px', minWidth: '240px' }}>
+                  <SearchableSelect
+                    options={testRequests.map((tr) => ({
+                      id: tr.id,
+                      name: `${tr.reportNumber || tr.trfNumber || 'TRF'} — ${tr.client?.companyName || tr.clientName || 'Client'}${tr.samplingLocation ? ` (${tr.samplingLocation})` : ''}`
+                    }))}
+                    value={selectedTRId}
+                    onChange={handleTestRequestSelect}
+                    placeholder={trLoading ? 'Loading Test Requests...' : 'Select Test Request to Fetch...'}
+                    searchPlaceholder="Search TRF number or client..."
+                    disabled={trLoading}
+                  />
+                </div>
+              </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Format No.</label>
-                <input type="text" name="formatNo" value={formData.formatNo} onChange={handleChange} className="premium-input" />
+            {/* Card 2: Report Metadata Information */}
+            <div style={{ background: '#ffffff', borderRadius: '16px', padding: '1.75rem', boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.05)', border: '1px solid #f1f5f9' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem', paddingBottom: '0.75rem', borderBottom: '2px solid #f8fafc' }}>
+                <div style={{ width: '12px', height: '24px', background: 'linear-gradient(to bottom, #10b981, #059669)', borderRadius: '6px' }}></div>
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>Report Metadata & Details</h3>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Report Date</label>
-                <input type="date" name="reportDate" value={formData.reportDate} onChange={handleChange} className="premium-input" />
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Report No. / Reference No.</label>
-                <input
-                  type="text"
-                  name="reportNumber"
-                  value={formData.reportNumber}
-                  onChange={handleChange}
-                  className="premium-input"
-                  style={{ fontWeight: 700 }}
-                />
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Title</label>
-                <input
-                  type="text"
-                  name="nameOfWork"
-                  value={formData.nameOfWork}
-                  onChange={handleChange}
-                  className="premium-input"
-                />
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', gridColumn: '1 / -1' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Report Issued To / Agency Name</label>
-                <input
-                  type="text"
-                  name="reportIssuedTo"
-                  value={formData.reportIssuedTo}
-                  onChange={handleChange}
-                  className="premium-input"
-                  style={{ fontWeight: 700 }}
-                />
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', gridColumn: '1 / -1' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Agency / Company Address</label>
-                <textarea
-                  name="agencyAddress"
-                  value={formData.agencyAddress}
-                  onChange={handleChange}
-                  className="premium-input"
-                  rows={2}
-                  style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
-                ></textarea>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', gridColumn: '1 / -1' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Details of Sample (Auto-Fetched)</label>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Format No.</label>
+                  <input type="text" name="formatNo" value={formData.formatNo} onChange={handleChange} className="premium-input" />
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Report Date</label>
+                  <input type="date" name="reportDate" value={formData.reportDate} onChange={handleChange} className="premium-input" />
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Report No. / Reference No.</label>
                   <input
                     type="text"
-                    name="detailsOfSample"
-                    value={formData.detailsOfSample}
+                    name="reportNumber"
+                    value={formData.reportNumber}
+                    onChange={handleChange}
+                    className="premium-input"
+                    style={{ fontWeight: 700 }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Title</label>
+                  <input
+                    type="text"
+                    name="nameOfWork"
+                    value={formData.nameOfWork}
+                    onChange={handleChange}
+                    className="premium-input"
+                  />
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', gridColumn: '1 / -1' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Report Issued To / Agency Name</label>
+                  <input
+                    type="text"
+                    name="reportIssuedTo"
+                    value={formData.reportIssuedTo}
+                    onChange={handleChange}
+                    className="premium-input"
+                    style={{ fontWeight: 700 }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', gridColumn: '1 / -1' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Agency / Company Address</label>
+                  <textarea
+                    name="agencyAddress"
+                    value={formData.agencyAddress}
+                    onChange={handleChange}
+                    className="premium-input"
+                    rows={2}
+                    style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
+                  ></textarea>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', gridColumn: '1 / -1' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                    <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Details of Sample (Auto-Fetched)</label>
+                    <input
+                      type="text"
+                      name="detailsOfSample"
+                      value={formData.detailsOfSample}
+                      onChange={handleChange}
+                      readOnly
+                      disabled
+                      className="premium-input"
+                      style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
+                    />
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                    <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Mode of Packing (Auto-Fetched)</label>
+                    <input
+                      type="text"
+                      name="packingDetails"
+                      value={formData.packingDetails}
+                      onChange={handleChange}
+                      readOnly
+                      disabled
+                      className="premium-input"
+                      style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                    <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Date of Sampling (Collection)</label>
+                    <input
+                      type="date"
+                      name="dateOfSampling"
+                      value={formData.dateOfSampling}
+                      onChange={handleChange}
+                      className="premium-input"
+                    />
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                    <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Date of Receipt of Sample (Auto-Fetched)</label>
+                    <input
+                      type="date"
+                      name="dateOfReceipt"
+                      value={formData.dateOfReceipt}
+                      onChange={handleChange}
+                      readOnly
+                      disabled
+                      className="premium-input"
+                      style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Sample Quantity (Auto-Fetched)</label>
+                  <input
+                    type="text"
+                    name="sampleQuantity"
+                    value={formData.sampleQuantity}
                     onChange={handleChange}
                     readOnly
                     disabled
@@ -1781,11 +1875,11 @@ const TestReportForm = () => {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Mode of Packing (Auto-Fetched)</label>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Sampling Location / Type (Auto-Fetched)</label>
                   <input
                     type="text"
-                    name="packingDetails"
-                    value={formData.packingDetails}
+                    name="samplingLocation"
+                    value={formData.samplingLocation}
                     onChange={handleChange}
                     readOnly
                     disabled
@@ -1793,123 +1887,68 @@ const TestReportForm = () => {
                     style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
                   />
                 </div>
-              </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Date of Sampling (Collection)</label>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Condition of Sample during Receipt</label>
+                  <select
+                    value={selectedConditionSelect}
+                    onChange={handleConditionDropdownChange}
+                    className="premium-input"
+                    style={{ backgroundColor: '#ffffff', fontWeight: 600 }}
+                  >
+                    {conditionOptions.map(opt => (
+                      <option key={opt} value={opt}>{opt}</option>
+                    ))}
+                  </select>
+                  {selectedConditionSelect === 'Other' && (
+                    <input
+                      type="text"
+                      placeholder="Enter custom condition (e.g. Slightly Turbid)..."
+                      value={customConditionText}
+                      onChange={handleCustomConditionChange}
+                      className="premium-input"
+                      style={{ marginTop: '0.4rem', border: '1px solid #3b82f6' }}
+                    />
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Sample Collected / Submitted By (Auto-Fetched)</label>
+                  <input
+                    type="text"
+                    name="sampleCollectedBy"
+                    value={formData.sampleCollectedBy}
+                    onChange={handleChange}
+                    readOnly
+                    disabled
+                    className="premium-input"
+                    style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Starting Date Of Test / Analysis</label>
                   <input
                     type="date"
-                    name="dateOfSampling"
-                    value={formData.dateOfSampling}
+                    name="startingDateOfTest"
+                    min={formData.dateOfReceipt}
+                    value={formData.startingDateOfTest}
                     onChange={handleChange}
                     className="premium-input"
                   />
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Date of Receipt of Sample (Auto-Fetched)</label>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Completion Date of Test</label>
                   <input
                     type="date"
-                    name="dateOfReceipt"
-                    value={formData.dateOfReceipt}
+                    name="completionDateOfTest"
+                    min={formData.startingDateOfTest || formData.dateOfReceipt}
+                    value={formData.completionDateOfTest}
                     onChange={handleChange}
-                    readOnly
-                    disabled
                     className="premium-input"
-                    style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
                   />
                 </div>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Sample Quantity (Auto-Fetched)</label>
-                <input
-                  type="text"
-                  name="sampleQuantity"
-                  value={formData.sampleQuantity}
-                  onChange={handleChange}
-                  readOnly
-                  disabled
-                  className="premium-input"
-                  style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
-                />
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Sampling Location / Type (Auto-Fetched)</label>
-                <input
-                  type="text"
-                  name="samplingLocation"
-                  value={formData.samplingLocation}
-                  onChange={handleChange}
-                  readOnly
-                  disabled
-                  className="premium-input"
-                  style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
-                />
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Condition of Sample during Receipt</label>
-                <select
-                  value={selectedConditionSelect}
-                  onChange={handleConditionDropdownChange}
-                  className="premium-input"
-                  style={{ backgroundColor: '#ffffff', fontWeight: 600 }}
-                >
-                  {conditionOptions.map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
-                {selectedConditionSelect === 'Other' && (
-                  <input
-                    type="text"
-                    placeholder="Enter custom condition (e.g. Slightly Turbid)..."
-                    value={customConditionText}
-                    onChange={handleCustomConditionChange}
-                    className="premium-input"
-                    style={{ marginTop: '0.4rem', border: '1px solid #3b82f6' }}
-                  />
-                )}
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Sample Collected / Submitted By (Auto-Fetched)</label>
-                <input
-                  type="text"
-                  name="sampleCollectedBy"
-                  value={formData.sampleCollectedBy}
-                  onChange={handleChange}
-                  readOnly
-                  disabled
-                  className="premium-input"
-                  style={{ backgroundColor: '#f1f5f9', cursor: 'not-allowed', color: '#64748b' }}
-                />
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Starting Date Of Test / Analysis</label>
-                <input
-                  type="date"
-                  name="startingDateOfTest"
-                  min={formData.dateOfReceipt}
-                  value={formData.startingDateOfTest}
-                  onChange={handleChange}
-                  className="premium-input"
-                />
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Completion Date of Test</label>
-                <input
-                  type="date"
-                  name="completionDateOfTest"
-                  min={formData.startingDateOfTest || formData.dateOfReceipt}
-                  value={formData.completionDateOfTest}
-                  onChange={handleChange}
-                  className="premium-input"
-                />
               </div>
             </div>
           </div>
@@ -2302,33 +2341,33 @@ const TestReportForm = () => {
             </div>
           </div>
 
-
-          {/* Bottom Action Bar */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', background: '#ffffff', borderRadius: '16px', padding: '1.25rem', boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.05)' }}>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={submitting}
-              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#3b82f6', color: '#ffffff', border: 'none', borderRadius: '8px', padding: '0.6rem 1.5rem', fontWeight: 600, cursor: submitting ? 'not-allowed' : 'pointer' }}
-            >
-              <FaSave />
-              <span>{submitting ? 'Saving...' : 'Save Report'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleSaveAndPrint}
-              disabled={submitting}
-              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#22c55e', color: '#ffffff', border: 'none', borderRadius: '8px', padding: '0.6rem 1.5rem', fontWeight: 600, cursor: submitting ? 'not-allowed' : 'pointer' }}
-            >
-              <FaPrint />
-              <span>Save & Generate PDF</span>
-            </button>
-          </div>
-
+        {/* Bottom Action Bar */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', background: '#ffffff', borderRadius: '16px', padding: '1.25rem', boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.05)' }}>
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={submitting}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#3b82f6', color: '#ffffff', border: 'none', borderRadius: '8px', padding: '0.6rem 1.5rem', fontWeight: 600, cursor: submitting ? 'not-allowed' : 'pointer' }}
+          >
+            <FaSave />
+            <span>{submitting ? 'Saving...' : 'Save Report'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleSaveAndPrint}
+            disabled={submitting}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#22c55e', color: '#ffffff', border: 'none', borderRadius: '8px', padding: '0.6rem 1.5rem', fontWeight: 600, cursor: submitting ? 'not-allowed' : 'pointer' }}
+          >
+            <FaPrint />
+            <span>Save & Generate PDF</span>
+          </button>
         </div>
 
-        {/* Right Column: Live Document Preview Panel */}
-        {showLivePreview && (
+      </div>
+
+      {/* Right Column: Live Document Preview Panel */}
+      {
+        showLivePreview && (
           <div style={{ flex: '1 1 45%', position: 'sticky', top: '24px', maxHeight: 'calc(100vh - 48px)', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', padding: '0 0.5rem' }}>
               <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
@@ -2370,101 +2409,108 @@ const TestReportForm = () => {
               />
             </div>
           </div>
-        )}
+        )
+      }
 
       </div>
 
       {/* Confirmation Modal for Permissible Limits */}
-      {confirmModal.show && (
-        <div style={{
-          position: 'fixed',
-          top: 0, left: 0, right: 0, bottom: 0,
-          background: 'rgba(0, 0, 0, 0.5)',
-          backdropFilter: 'blur(4px)',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          zIndex: 9999
-        }}>
+      {
+        confirmModal.show && (
           <div style={{
-            background: '#ffffff',
-            borderRadius: '16px',
-            padding: '2rem 2.5rem',
-            maxWidth: '420px',
-            width: '90%',
-            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-            textAlign: 'center',
-            fontFamily: 'sans-serif',
-            animation: 'fadeIn 0.2s ease'
+            position: 'fixed',
+            top: 0, left: 0, right: 0, bottom: 0,
+            background: 'rgba(0, 0, 0, 0.5)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 9999
           }}>
-            <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>⚠️</div>
-            <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#0f172a', margin: '0 0 0.5rem 0' }}>
-              Save Without Permissible Limit?
-            </h3>
-            <p style={{ fontSize: '0.9rem', color: '#475569', lineHeight: 1.5, margin: '0 0 1.5rem 0' }}>
-              You have turned <strong>OFF</strong> the Permissible Limit column. The report will be saved and printed <strong>without</strong> the Permissible Limit section.
-            </p>
-            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
-              <button
-                onClick={handleConfirmCancel}
-                style={{
-                  flex: 1,
-                  padding: '0.6rem 1rem',
-                  borderRadius: '10px',
-                  border: '1px solid #cbd5e1',
-                  background: '#ffffff',
-                  fontSize: '0.9rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  color: '#334155',
-                  transition: 'all 0.15s ease'
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleConfirmYes}
-                style={{
-                  flex: 1,
-                  padding: '0.6rem 1rem',
-                  borderRadius: '10px',
-                  border: 'none',
-                  background: '#ef4444',
-                  fontSize: '0.9rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  color: '#ffffff',
-                  boxShadow: '0 2px 8px rgba(239, 68, 68, 0.3)',
-                  transition: 'all 0.15s ease'
-                }}
-              >
-                Yes, Save Without
-              </button>
+            <div style={{
+              background: '#ffffff',
+              borderRadius: '16px',
+              padding: '2rem 2.5rem',
+              maxWidth: '420px',
+              width: '90%',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+              textAlign: 'center',
+              fontFamily: 'sans-serif',
+              animation: 'fadeIn 0.2s ease'
+            }}>
+              <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>⚠️</div>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#0f172a', margin: '0 0 0.5rem 0' }}>
+                Save Without Permissible Limit?
+              </h3>
+              <p style={{ fontSize: '0.9rem', color: '#475569', lineHeight: 1.5, margin: '0 0 1.5rem 0' }}>
+                You have turned <strong>OFF</strong> the Permissible Limit column. The report will be saved and printed <strong>without</strong> the Permissible Limit section.
+              </p>
+              <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
+                <button
+                  onClick={handleConfirmCancel}
+                  style={{
+                    flex: 1,
+                    padding: '0.6rem 1rem',
+                    borderRadius: '10px',
+                    border: '1px solid #cbd5e1',
+                    background: '#ffffff',
+                    fontSize: '0.9rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    color: '#334155',
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleConfirmYes}
+                  style={{
+                    flex: 1,
+                    padding: '0.6rem 1rem',
+                    borderRadius: '10px',
+                    border: 'none',
+                    background: '#ef4444',
+                    fontSize: '0.9rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    color: '#ffffff',
+                    boxShadow: '0 2px 8px rgba(239, 68, 68, 0.3)',
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  Yes, Save Without
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )
+      }
 
       {/* Customer & Previous Report Import Modal */}
-      {isCustomerImportModalOpen && (
-        <CustomerReportImportModal
-          isOpen={isCustomerImportModalOpen}
-          onClose={() => setIsCustomerImportModalOpen(false)}
-          onSelectReport={handleSelectCustomerPreviousReport}
-          onSelectCustomerOnly={handleSelectCustomerDirect}
-          currentCompanyId={localStorage.getItem('selectedCompanyId') || ''}
-        />
-      )}
+      {
+        isCustomerImportModalOpen && (
+          <CustomerReportImportModal
+            isOpen={isCustomerImportModalOpen}
+            onClose={() => setIsCustomerImportModalOpen(false)}
+            onSelectReport={handleSelectCustomerPreviousReport}
+            onSelectCustomerOnly={handleSelectCustomerDirect}
+            currentCompanyId={localStorage.getItem('selectedCompanyId') || ''}
+          />
+        )
+      }
 
       {/* Database Parameter Selection Modal */}
-      {isParamModalOpen && (
-        <ParameterSelectionModal
-          isOpen={isParamModalOpen}
-          onClose={() => setIsParamModalOpen(false)}
-          onAddParameters={handleAddParametersFromDb}
-          companyId={localStorage.getItem('selectedCompanyId') || ''}
-        />
-      )}
+      {
+        isParamModalOpen && (
+          <ParameterSelectionModal
+            isOpen={isParamModalOpen}
+            onClose={() => setIsParamModalOpen(false)}
+            onAddParameters={handleAddParametersFromDb}
+            companyId={localStorage.getItem('selectedCompanyId') || ''}
+          />
+        )
+      }
 
     </div>
   );

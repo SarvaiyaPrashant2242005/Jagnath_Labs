@@ -6,12 +6,22 @@ import { getSavedRecords, saveFormRecord } from '../services/nablRegistry';
 
 const STORAGE_KEY = 'jlt_first_aid_record_6_3_f_05';
 
+const DEFAULT_MEDICINE_DATA = [
+  { boxNo: '1', medicine: 'Antiseptic', location: 'Lab' },
+  { boxNo: '2', medicine: 'Wipes', location: 'Lab' },
+  { boxNo: '3', medicine: 'gauze', location: 'Lab' },
+  { boxNo: '4', medicine: 'Bandages', location: 'Lab' },
+  { boxNo: '5', medicine: 'tapes', location: 'Lab' },
+  { boxNo: '6', medicine: 'Antifungal', location: 'Lab' },
+  { boxNo: '7', medicine: 'Bitadine', location: 'Lab' },
+  { boxNo: '8', medicine: 'Burnol', location: 'Lab' }
+];
+
 const createEmptyRows = () =>
   Array.from({ length: 10 }, (_, i) => ({
-    srNo: `${i + 1}.`,
-    boxNo: '',
-    medicine: '',
-    location: '',
+    boxNo: DEFAULT_MEDICINE_DATA[i]?.boxNo || '',
+    medicine: DEFAULT_MEDICINE_DATA[i]?.medicine || '',
+    location: DEFAULT_MEDICINE_DATA[i]?.location || '',
     maintDate: '',
     nextDueDate: '',
     jan: false,
@@ -265,13 +275,12 @@ const FirstAidRecord = () => {
             </span>
           </div>
 
-          {/* 3. 10-Column First Aid Record Table (10 Rows) */}
+          {/* 3. 9-Column First Aid Record Table (10 Rows) */}
           <table style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid #555555', tableLayout: 'fixed', fontSize: '0.72rem' }}>
             <colgroup>
-              <col style={{ width: '5%' }} />
+              <col style={{ width: '12%' }} />
+              <col style={{ width: '16%' }} />
               <col style={{ width: '11%' }} />
-              <col style={{ width: '13%' }} />
-              <col style={{ width: '10%' }} />
               <col style={{ width: '13%' }} />
               <col style={{ width: '14%' }} />
               <col style={{ width: '8.5%' }} />
@@ -281,7 +290,6 @@ const FirstAidRecord = () => {
             </colgroup>
             <thead>
               <tr style={{ backgroundColor: '#e2e8f0', fontWeight: 'bold', textAlign: 'center', fontSize: '0.68rem' }}>
-                <th rowSpan={2} style={{ border: '1px solid #555555', padding: '3px 2px' }}>Sr.<br />No.</th>
                 <th rowSpan={2} style={{ border: '1px solid #555555', padding: '3px 2px' }}>First Aid<br />Box No.</th>
                 <th rowSpan={2} style={{ border: '1px solid #555555', padding: '3px 2px' }}>Description<br />of Medicine</th>
                 <th rowSpan={2} style={{ border: '1px solid #555555', padding: '3px 2px' }}>Location</th>
@@ -298,8 +306,7 @@ const FirstAidRecord = () => {
             </thead>
             <tbody>
               {rows.map((row, idx) => (
-                <tr key={row.srNo} style={{ height: '24px' }}>
-                  <td style={{ border: '1px solid #555555', textAlign: 'center', padding: '2px' }}>{row.srNo}</td>
+                <tr key={idx} style={{ height: '24px' }}>
                   {['boxNo', 'medicine', 'location', 'maintDate', 'nextDueDate'].map((field) => (
                     <td key={field} style={{ border: '1px solid #555555', padding: '2px 3px', textAlign: 'center', verticalAlign: 'middle' }}>
                       {!isPreview && (field === 'maintDate' || field === 'nextDueDate') ? (
