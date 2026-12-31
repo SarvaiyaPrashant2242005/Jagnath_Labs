@@ -371,7 +371,11 @@ const RiskAssessment = () => {
           )}
         </div>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-          {savedNotice && <span style={{ color: '#059669', fontWeight: 700, fontSize: '0.82rem' }}>✓ {savedNotice}</span>}
+          {savedNotice && (
+            <div style={{ position: 'fixed', top: '1.25rem', right: '1.5rem', zIndex: 9999, background: '#059669', color: '#ffffff', padding: '0.75rem 1.25rem', borderRadius: '10px', boxShadow: '0 10px 25px rgba(5, 150, 105, 0.35)', fontWeight: 700, fontSize: '0.88rem' }}>
+              ✓ {savedNotice}
+            </div>
+          )}
           <button type="button" onClick={handleSave} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#2563eb', color: '#fff', border: 'none', borderRadius: '7px', padding: '0.45rem 0.85rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem' }}>
             <FaSave size={12} /> Save
           </button>
@@ -419,7 +423,7 @@ const RiskAssessment = () => {
                   <tbody>
                     <tr>
                       <td rowSpan={5} style={{ width: '42%', border: '1px solid #555555', padding: '4px 8px', textAlign: 'center', verticalAlign: 'middle' }}>
-                        <img src="/Images/Navbar_Logo.png" alt="Jagnath Lab Technologies" style={{ maxHeight: '52px', maxWidth: '100%', objectFit: 'contain' }} />
+                        <img src="/Images/Navbar_Logo.png" alt="Jagnath Lab Technologies" style={{ width: '92%', maxHeight: '82px', maxWidth: '100%', objectFit: 'contain' }} />
                       </td>
                       <td rowSpan={5} style={{ width: '22%', border: '1px solid #555555', textAlign: 'center', fontWeight: 'bold', fontSize: '1rem' }}>FORMATS</td>
                       <td style={{ width: '18%', border: '1px solid #555555', padding: '1.5px 4px', fontSize: '0.68rem' }}>Amendment No.</td>

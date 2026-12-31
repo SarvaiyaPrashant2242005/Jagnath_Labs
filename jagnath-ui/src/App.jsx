@@ -44,6 +44,23 @@ import RiskAssessment from './modules/dashboard/pages/RiskAssessment';
 import DeclarationConfidentiality from './modules/dashboard/pages/DeclarationConfidentiality';
 import ScopeOfTesting from './modules/dashboard/pages/ScopeOfTesting';
 import NablQuality52Form from './modules/dashboard/pages/NablQuality52Form';
+import {
+  CompetenceCriteria62F01,
+  ExistingStaffList62F02,
+  CompetenceMatrix62F03,
+  SkillMatrix62F04
+} from './modules/dashboard/pages/Nabl62Forms';
+import {
+  InductionTraining62F06,
+  JobDescription62F07,
+  TrainingCalendar62F09,
+  OfficeCircular62F10,
+  TrainingRecord62F11,
+  TrainingEffectiveness62F13,
+  TrainingFeedback62F14,
+  AuthorizationRecord62F16,
+  IndividualTraining62F17
+} from './modules/dashboard/pages/Nabl62MoreForms';
 import { getStoredUser } from './modules/auth/services/authService';
 import './assets/styles/index.css';
 
@@ -253,43 +270,40 @@ function App() {
         <Route path="/nabl-quality/scope-of-testing" element={<ProtectedRoute><ScopeOfTesting /></ProtectedRoute>} />
         <Route path="/nabl-quality/5-2-f-01" element={<ProtectedRoute><NablQuality52Form formKey="nabl_5_2_f_01" formatNo="5.2 F-01" docNo="JLT/ 5.2 F-01" defaultTitle="ORGANIZATION & MANAGEMENT STRUCTURE" /></ProtectedRoute>} />
         <Route path="/nabl-quality/5-2-f-03" element={<ProtectedRoute><NablQuality52Form formKey="nabl_5_2_f_03" formatNo="5.2 F-03" docNo="JLT/ 5.2 F-03" defaultTitle="QUALITY RECORD 5.2 F-03" /></ProtectedRoute>} />
+        <Route path="/nabl-quality/6-2-f-01" element={<ProtectedRoute><CompetenceCriteria62F01 /></ProtectedRoute>} />
+        <Route path="/nabl-quality/6-2-f-02" element={<ProtectedRoute><ExistingStaffList62F02 /></ProtectedRoute>} />
+        <Route path="/nabl-quality/6-2-f-03" element={<ProtectedRoute><CompetenceMatrix62F03 /></ProtectedRoute>} />
+        <Route path="/nabl-quality/6-2-f-04" element={<ProtectedRoute><SkillMatrix62F04 /></ProtectedRoute>} />
+        <Route path="/nabl-quality/6-2-f-06" element={<ProtectedRoute><InductionTraining62F06 /></ProtectedRoute>} />
+        <Route path="/nabl-quality/6-2-f-07" element={<ProtectedRoute><JobDescription62F07 /></ProtectedRoute>} />
+        <Route path="/nabl-quality/6-2-f-09" element={<ProtectedRoute><TrainingCalendar62F09 /></ProtectedRoute>} />
+        <Route path="/nabl-quality/6-2-f-10" element={<ProtectedRoute><OfficeCircular62F10 /></ProtectedRoute>} />
+        <Route path="/nabl-quality/6-2-f-11" element={<ProtectedRoute><TrainingRecord62F11 /></ProtectedRoute>} />
+        <Route path="/nabl-quality/6-2-f-13" element={<ProtectedRoute><TrainingEffectiveness62F13 /></ProtectedRoute>} />
+        <Route path="/nabl-quality/6-2-f-14" element={<ProtectedRoute><TrainingFeedback62F14 /></ProtectedRoute>} />
+        <Route path="/nabl-quality/6-2-f-16" element={<ProtectedRoute><AuthorizationRecord62F16 /></ProtectedRoute>} />
+        <Route path="/nabl-quality/6-2-f-17" element={<ProtectedRoute><IndividualTraining62F17 /></ProtectedRoute>} />
         {[
-          'Competence Criteria for recruitment',
-          'Existing Staff List',
-          'Competence Level Matrix of Personnel',
-          'Skill Level Matrix of Personnel',
-          'Laboratory Personnel Record',
-          'Induction Training',
-          'Job description',
-          'Training Need identification/Gap Analysis',
-          'Training Calendar',
-          'Office Circular',
-          'Training Record',
-          'Training Effectiveness Evaluation',
-          'Training Effectiveness Evaluation Form',
-          'Training Feedback',
-          'Technical Competence Evaluation Form',
-          'Authorization Record',
-          'Individual Training Record'
-        ].map((title, i) => {
-          const num = String(i + 1).padStart(2, '0');
-          return (
-            <Route
-              key={`6-2-f-${num}`}
-              path={`/nabl-quality/6-2-f-${num}`}
-              element={
-                <ProtectedRoute>
-                  <NablQuality52Form
-                    formKey={`nabl_6_2_f_${num}`}
-                    formatNo={`6.2 F-${num}`}
-                    docNo={`JLT/ 6.2 F-${num}`}
-                    defaultTitle={title.toUpperCase()}
-                  />
-                </ProtectedRoute>
-              }
-            />
-          );
-        })}
+          { num: '05', title: 'Laboratory Personnel Record' },
+          { num: '08', title: 'Training Need identification/Gap Analysis' },
+          { num: '12', title: 'Training Effectiveness Evaluation' },
+          { num: '15', title: 'Technical Competence Evaluation Form' }
+        ].map(({ num, title }) => (
+          <Route
+            key={`6-2-f-${num}`}
+            path={`/nabl-quality/6-2-f-${num}`}
+            element={
+              <ProtectedRoute>
+                <NablQuality52Form
+                  formKey={`nabl_6_2_f_${num}`}
+                  formatNo={`6.2 F-${num}`}
+                  docNo={`JLT/ 6.2 F-${num}`}
+                  defaultTitle={title.toUpperCase()}
+                />
+              </ProtectedRoute>
+            }
+          />
+        ))}
         <Route path="/dispatch" element={<ProtectedRoute><PlaceholderPage title="Dispatch Directory" /></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><PlaceholderPage title="Settings Directory" /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
