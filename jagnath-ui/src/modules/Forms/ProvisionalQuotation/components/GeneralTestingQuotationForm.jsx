@@ -79,7 +79,16 @@ export const GeneralTestingQuotationForm = ({ quotationId = null }) => {
             setFormData({
               ...defaults,
               ...existing,
-              client: existing.client || defaults.client,
+              client: {
+                ...defaults.client,
+                ...(existing.client || {}),
+                companyName: existing.client?.companyName || existing.client?.clientName || existing.clientName || defaults.client.companyName || '',
+                contactPerson: existing.client?.contactPerson || existing.contactPerson || defaults.client.contactPerson || '',
+                contactNo: existing.client?.contactNo || existing.contactNo || existing.phone || defaults.client.contactNo || '',
+                email: existing.client?.email || existing.email || defaults.client.email || '',
+                address: existing.client?.address || existing.client?.officeAddress || existing.officeAddress || existing.address || defaults.client.address || '',
+                serviceName: existing.client?.serviceName || existing.client?.plantAddress || existing.plantAddress || existing.serviceName || defaults.client.serviceName || '',
+              },
               labProfile: existing.labProfile || defaults.labProfile,
               notes: existing.notes || defaults.notes,
               signature: existing.signature || defaults.signature,
